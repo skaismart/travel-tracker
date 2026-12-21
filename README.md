@@ -51,3 +51,10 @@
 - 修改 `Code.gs` 後要 **部署 → 管理部署作業 → 編輯 → 版本選「新版本」**，網址不變。
 - 確認碼等個資建議只填在網頁或試算表裡，不要寫進 `data.js` 推到 GitHub。
 - 匯率預設 1 TWD = 45 KRW，在「花費記帳」頁可以改。
+
+## 分享頁（share/）
+
+給家人看的唯讀網頁，釜山、首爾各一頁：待辦、行程、交通、美食、換錢試算、機票飯店、入境、天氣、行李清單、緊急聯絡。
+
+- 內容改 `share/build.py` 裡的資料，再執行 `python3 share/build.py` 產生 `busan.html`、`seoul.html`。
+- 版型在 `share/template.html`。

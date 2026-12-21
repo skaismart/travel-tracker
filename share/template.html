@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="__SEARCH__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#14161c,#eef1f6);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#263042);--card:light-dark(#f5f6f9,#161d2c);--red:light-dark(#c60c30,#ff5a72);--blue:light-dark(#003478,#8db8ff);--snow:light-dark(#eaf2fb,#13213a);--ok:light-dark(#127a3c,#5fd48c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h2{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0 0 6px;font-weight:900}
+h3{margin:0 0 6px;font-size:18px}
+.sub{color:var(--mute);margin:0 0 22px}
+section{padding:46px 0;border-top:1px solid var(--line);scroll-margin-top:60px}
+a{color:var(--blue)}
+.scroll{overflow-x:auto}
+.sample{font-size:13px;color:var(--mute);margin-top:14px}
+button,input,select{font:inherit;font-size:16px}
+button{padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+input,select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff}
+:root[data-theme=dark] .hero{background:#0a2550}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:36px 40px}
+.hero h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:900}
+.hero .lead{margin:0 0 20px;opacity:.88}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 14px}
+.fact span{font-size:13px;opacity:.85;display:block}
+.fact b{font-size:22px;line-height:1.2;display:block}
+.hero svg{width:100%;height:auto;max-height:320px}
+nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.jump .wrap{display:flex;gap:4px;padding-block:6px;overflow-x:auto}
+nav.jump a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:99px;font-size:15px}
+nav.jump a:hover{background:var(--card)}
+@media(max-width:780px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:180px}.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:900px){nav.jump{position:static}}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <h1 id="hTitle"></h1>
+    <p class="lead" id="hLead"></p>
+    <div class="facts" id="hFacts"></div>
+  </div>
+  <svg id="map" viewBox="0 0 400 300" role="img" aria-label="韓國地圖"></svg>
+</div></header>
+<nav class="jump"><div class="wrap" id="jump"></div></nav>
+
+<style>
+.todo{display:grid;gap:0}
+.td{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.td .d{font-weight:700;color:var(--red)}
+.td b{display:block}
+.td span{color:var(--mute);font-size:15px}
+</style>
+<section id="todo"><div class="wrap">
+  <h2>出發前待辦</h2>
+  <p class="sub">照日期做，大家進度一致。誰負責可以在群組講好。</p>
+  <div class="todo" id="todoList"></div>
+</div></section>
+
+<style>
+.days{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.day{flex:0 0 min(320px,85%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.day .dh b{font-size:20px}
+.day .dh span{color:var(--mute);font-size:14px}
+.day h3{color:var(--red);font-size:16px}
+.day ul{margin:0;padding-left:18px}
+.day li{margin:4px 0}
+.day li small{color:var(--mute)}
+.dnav{display:flex;gap:8px;margin-top:10px}
+</style>
+<section id="plan"><div class="wrap">
+  <h2 id="planTitle">每日行程</h2>
+  <p class="sub" id="planSub"></p>
+  <div class="days" id="days" tabindex="0" aria-label="每日行程，可左右滑動"></div>
+  <div class="dnav"><button type="button" id="prevDay">← 前一天</button><button type="button" id="nextDay">後一天 →</button></div>
+  <p class="sample">這是建議行程，家人討論後再改。</p>
+</div></section>
+
+<style>
+.route{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.opt b{color:var(--blue)}
+.opt p{margin:0;font-size:15px}
+.apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.apps span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+@media(max-width:600px){.opt{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section id="transport"><div class="wrap">
+  <h2>交通</h2>
+  <p class="sub" id="trSub"></p>
+  <div class="grid" id="trList"></div>
+</div></section>
+
+<style>
+.food .card h3{margin-bottom:2px}
+.food .kr{color:var(--mute);font-size:14px;margin:0 0 8px}
+.food p{margin:0 0 8px;font-size:15px}
+.food .meta{font-size:14px;color:var(--mute)}
+.ftag{display:inline-block;font-size:13px;padding:1px 10px;border-radius:99px;background:var(--red);color:#fff;margin-bottom:6px}
+.ftag.b{background:var(--blue)}
+</style>
+<section id="food" class="food"><div class="wrap">
+  <h2 id="foodTitle"></h2>
+  <p class="sub" id="foodSub"></p>
+  <div class="grid" id="foodList"></div>
+  <p class="sample">價格、營業時間會變，去之前用 Naver Map 再確認。</p>
+</div></section>
+
+<style>
+.money{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.calc label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.calc input,.calc select{width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.out{font-size:clamp(28px,5vw,40px);font-weight:900;line-height:1.1;margin:12px 0 2px;color:var(--red)}
+.out small{font-size:15px;color:var(--mute);font-weight:400;display:block}
+.cmp{margin-top:12px;display:grid;gap:6px}
+.cmp div{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:14px}
+.cmp i{display:block;height:10px;border-radius:99px;background:var(--blue)}
+.cmp span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tips{margin:12px 0 0;padding-left:18px;font-size:15px}
+@media(max-width:780px){.money{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="money"><div class="wrap">
+  <h2>換錢和要帶多少現金</h2>
+  <p class="sub">韓國幾乎都能刷卡，現金主要用在路邊攤、市場、T-money 儲值。</p>
+  <div class="money">
+    <div class="card calc">
+      <h3>匯率試算</h3>
+      <div class="row2">
+        <div><label for="twd">台幣</label><input id="twd" type="number" inputmode="decimal" min="0" value="10000"></div>
+        <div><label for="krw">可換到韓元</label><input id="krw" type="number" inputmode="decimal" min="0"></div>
+      </div>
+      <label for="rateSel">換錢地方</label>
+      <select id="rateSel"></select>
+      <label for="rate">1 台幣 = 幾韓元（現場看板寫的可以直接改）</label>
+      <input id="rate" type="number" inputmode="decimal" step="0.01" min="0">
+      <div class="cmp" id="cmp"></div>
+      <p class="sample">台灣銀行現鈔賣出 0.02694（2026/12/21 中午），換算 1 台幣約 37.1 韓元；市場中間價約 40 韓元。機場換錢所匯率通常比市區差，到現場看板為準。</p>
+    </div>
+    <div class="card calc">
+      <h3>建議帶多少現金</h3>
+      <div class="row2">
+        <div><label for="ppl">人數</label><input id="ppl" type="number" min="1" value="__PPL__"></div>
+        <div><label for="days">天數</label><input id="nDays" type="number" min="1" value="__DAYS__"></div>
+      </div>
+      <label for="perDay">每人每天現金（韓元）</label>
+      <input id="perDay" type="number" min="0" step="5000" value="40000">
+      <label for="tm">每人 T-money 第一次儲值（韓元）</label>
+      <input id="tm" type="number" min="0" step="5000" value="__TMONEY__">
+      <div class="out" id="cashOut"></div>
+      <ul class="tips">
+        <li>先在台灣銀行換一部分，夠第一兩天用就好。</li>
+        <li>機場換錢所只換小額應急，匯率較差。</li>
+        <li>T-money 儲值機只收現金，要留千元鈔。</li>
+        <li>刷卡選「韓元」付款，不要選台幣，避免被多收手續費。</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bk{display:grid;gap:0}
+.item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item .w{font-weight:700;color:var(--blue);line-height:1.3}
+.item .w small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.item b{display:block}
+.item span{font-size:15px;color:var(--mute)}
+.blank{display:inline-block;min-width:96px;border-bottom:1px dashed var(--mute);font-style:normal}
+</style>
+<section id="bookings"><div class="wrap">
+  <h2>機票・飯店</h2>
+  <p class="sub" id="bkSub"></p>
+  <div class="bk" id="bkList"></div>
+</div></section>
+
+<style>
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:22px}
+.v .q{font-size:14px;color:var(--mute)}
+.v .a{font-size:24px;font-weight:900;line-height:1.2;margin:2px 0 6px}
+.v.no .a{color:var(--ok)}.v.yes .a{color:var(--red)}.v.opt .a{color:var(--blue)}
+.v p{margin:0;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.step{border-left:4px solid var(--red);padding:2px 0 2px 14px}
+.step p,.step li{margin:0;font-size:15px}
+.step ul{margin:4px 0 0;padding-left:18px}
+.date{font-weight:700;color:var(--red)}
+</style>
+<section id="entry"><div class="wrap">
+  <h2>入境韓國：只要填電子入境卡</h2>
+  <p class="sub">台灣護照、觀光停留 90 天內免簽證。</p>
+  <div class="verdict">
+    <div class="card v no"><div class="q">K-ETA 電子旅行許可</div><div class="a">不用申請</div><p>台灣旅客免申請延長到 2027/12/31。要申請也可以（每人 10,000 韓元），申請後免填入境卡，但沒必要。</p></div>
+    <div class="card v yes"><div class="q">電子入境卡 e-Arrival Card</div><div class="a">要填</div><p>免費，抵達前 3 天內（韓國時間）上網填。一人最多可幫 9 人一起填，14 歲以下由家人代填。</p></div>
+    <div class="card v opt"><div class="q">SeS 自動通關（韓國）</div><div class="a">17 歲以上可辦</div><p>免費，要晶片護照，未滿 17 歲不能用。第一次入境走人工，再到櫃檯登錄指紋和臉，之後入境走自動通道。</p></div>
+  </div>
+  <div class="steps">
+    <div class="step"><h3>電子入境卡：什麼時候填</h3><p><span class="date" id="eaDate"></span> 起可以填（抵達前 3 天）。填完 QR Code 截圖存手機。72 小時內沒入境就失效，要重填。</p><p style="margin-top:6px"><a href="https://www.e-arrivalcard.go.kr" target="_blank" rel="noopener">官方網站 e-arrivalcard.go.kr</a></p></div>
+    <div class="step"><h3>要準備的資料</h3><ul><li>護照資料頁（要上傳）</li><li>去回程航班號碼</li><li id="eaHotel"></li><li>電子郵件</li></ul></div>
+    <div class="step"><h3>SeS 在哪裡辦</h3><p id="sesWhere"></p><p style="margin-top:6px">效期跟護照一樣，之後金浦、金海、仁川都能用。</p></div>
+    <div class="step"><h3>回台灣：自動通關</h3><p>年滿 10 歲、身高 120 公分以上、有戶籍的國民，拿晶片護照在閘門直接註冊，約 30 秒，不用事先申請。</p></div>
+  </div>
+  <p class="sample">電子入境卡出發地欄位把台灣列為「CHINA (TAIWAN)」，外交部表示也可以改填紙本入境卡。規定可能改，出發前一週再看官網。整理日期 2026/12/21。</p>
+</div></section>
+
+<style>
+#weather{background:var(--snow)}
+.city .t{display:flex;gap:22px;margin:10px 0 12px;flex-wrap:wrap}
+.city .t div{font-size:14px;color:var(--mute)}
+.city .t b{display:block;font-size:40px;line-height:1.05;color:var(--ink)}
+.city .t .lo b{color:var(--blue)}
+.city{background:var(--bg)}
+.bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#3d7bd9,#a9c9f2 45%,#f2c27a);margin:6px 0 4px}
+.bar i{position:absolute;top:-4px;height:18px;border-radius:99px;border:2px solid var(--ink)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.links{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+.links a{padding:10px 16px;border-radius:99px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-size:15px}
+</style>
+<section id="weather"><div class="wrap">
+  <h2 id="wxTitle"></h2>
+  <p class="sub">還沒有正式預報。下面是一月平均氣溫（約略值），出發前 10 天左右再看預報。</p>
+  <div class="grid" id="wx"></div>
+  <div class="links" id="wxLinks"></div>
+</div></section>
+
+<style>
+.pk-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.prog{flex:1 1 260px;max-width:420px}
+.prog .track{height:12px;background:var(--card);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.prog .fill{height:100%;background:var(--red);width:0;transition:width .3s}
+.prog span{font-size:14px;color:var(--mute)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.grp h3{font-size:17px;margin:0 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.grp label{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.grp input{width:20px;height:20px;min-height:0;margin-top:3px;accent-color:var(--red);flex:none}
+.grp label.done .t{color:var(--mute);text-decoration:line-through}
+.grp small{display:block;color:var(--mute);font-size:13px}
+.x{border:0;background:none;color:var(--mute);padding:0 6px;min-height:0;margin-left:auto}
+.add{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.add input{flex:1 1 200px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<section id="packing"><div class="wrap">
+  <div class="pk-head">
+    <div><h2>行李清單</h2><p class="sub" style="margin:0">打勾只存在你自己的手機，每個人各自打勾。</p></div>
+    <div class="prog"><span id="progText"></span><div class="track"><div class="fill" id="progFill"></div></div></div>
+  </div>
+  <div class="groups" id="groups"></div>
+  <form class="add" id="addForm">
+    <input id="newItem" placeholder="加一樣要帶的東西" aria-label="新增物品">
+    <select id="newGroup" aria-label="分類"></select>
+    <button class="pri" type="submit">加入</button>
+    <button type="button" id="resetBtn">全部取消打勾</button>
+  </form>
+</div></section>
+
+<style>
+.sos .card b{font-size:20px;display:block;font-variant-numeric:tabular-nums}
+.sos .card span{color:var(--mute);font-size:14px}
+.rules{margin:18px 0 0;padding-left:18px}
+.rules li{margin:6px 0}
+</style>
+<section id="sos" class="sos"><div class="wrap">
+  <h2>緊急聯絡和家人約定</h2>
+  <p class="sub">截圖存手機，沒網路也看得到。</p>
+  <div class="grid" id="sosList"></div>
+  <h3 style="margin-top:26px">家人約定</h3>
+  <ul class="rules" id="rules"></ul>
+</div></section>
+
+<footer class="wrap" style="padding:24px 20px 40px;color:var(--mute);font-size:13px">資料來源：韓國法務部 K-ETA 公告、韓國觀光公社、外交部領事事務局、內政部移民署、台灣銀行牌告匯率。整理 2026/12/21。</footer>
+
+<script>
+const T = __DATA__;
+</script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmt = n => Math.round(n).toLocaleString("zh-TW");
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(T.id + "." + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(T.id + "." + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const W = ["日","一","二","三","四","五","六"];
+  const D = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+  const md = s => { const d = D(s); return (d.getMonth()+1) + "/" + d.getDate() + "（" + W[d.getDay()] + "）"; };
+
+  // hero
+  $("hTitle").textContent = T.title;
+  $("hLead").textContent = T.lead;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const left = Math.round((D(T.start) - today) / 864e5);
+  const status = left > 0 ? "還有 " + left + " 天" : (today <= D(T.end) ? "旅行中" : "已結束");
+  $("hFacts").innerHTML = [["日期", md(T.start).replace(/（.）/,"") + "–" + md(T.end).replace(/（.）/,"")], ["倒數", status], ["住", T.stay]]
+    .map(f => '<div class="fact"><span>' + f[0] + '</span><b>' + esc(f[1]) + '</b></div>').join("");
+  const cities = { seoul: [170, 88, "首爾"], busan: [266, 242, "釜山"] };
+  const c = cities[T.id];
+  $("map").innerHTML =
+    '<path d="M150 30 C175 22 205 28 222 40 C240 30 262 34 270 50 C282 72 292 100 300 130 C310 165 312 200 296 228 C284 250 262 262 238 268 C214 274 190 270 172 262 C150 254 128 246 118 226 C108 206 114 186 106 166 C98 146 104 124 112 106 C120 84 124 60 136 44 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>' +
+    Object.values(cities).map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="rgba(255,255,255,.6)"/>').join("") +
+    '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="10" fill="#ff5a72"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="20" fill="none" stroke="#ff5a72" stroke-width="2" opacity=".6"/>' +
+    '<text x="' + (c[0] + (T.id === "busan" ? -28 : 28)) + '" y="' + (c[1] + 8) + '" fill="#fff" font-size="24" font-weight="700" text-anchor="' + (T.id === "busan" ? "end" : "start") + '">' + c[2] + '</text>' +
+    [[40,40],[70,90],[330,60],[360,140],[50,200],[350,250],[90,260],[320,20],[240,120],[130,150]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8" fill="#fff" opacity=".8"/>').join("");
+
+  const secs = [["todo","待辦"],["plan","行程"],["transport","交通"]].concat(T.food ? [["food","美食"]] : [])
+    .concat([["money","換錢"],["bookings","機票飯店"],["entry","入境"],["weather","天氣"],["packing","行李"],["sos","緊急聯絡"]]);
+  if (!T.food) $("food").remove();
+  $("jump").innerHTML = secs.map(s => '<a href="#' + s[0] + '">' + s[1] + '</a>').join("");
+
+  // todo
+  $("todoList").innerHTML = T.todo.map(t => '<div class="td"><div class="d">' + esc(t[0]) + '</div><div><b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span></div></div>').join("");
+
+  // plan
+  $("planSub").textContent = T.planSub;
+  $("days").innerHTML = T.plan.map((d, i) => '<div class="day"><div class="dh"><b>Day ' + (i+1) + '</b><span>' + md(d.date) + '</span></div><h3>' + esc(d.title) + '</h3><ul>' +
+    d.items.map(x => '<li>' + esc(x[0]) + (x[1] ? ' <small>' + esc(x[1]) + '</small>' : '') + '</li>').join("") + '</ul></div>').join("");
+  const scrollDay = dir => { const el = $("days"), w = el.firstElementChild.offsetWidth + 14; el.scrollBy({ left: dir * w, behavior: "smooth" }); };
+  $("prevDay").addEventListener("click", () => scrollDay(-1));
+  $("nextDay").addEventListener("click", () => scrollDay(1));
+  $("days").addEventListener("keydown", e => { if (e.key === "ArrowRight") scrollDay(1); if (e.key === "ArrowLeft") scrollDay(-1); });
+
+  // transport
+  $("trSub").textContent = T.trSub;
+  $("trList").innerHTML = T.transport.map(r => '<div class="card"><h3>' + esc(r.title) + '</h3>' +
+    (r.opts || []).map(o => '<div class="opt"><b>' + esc(o[0]) + '</b><p>' + esc(o[1]) + '</p></div>').join("") +
+    (r.text ? '<p style="margin:0;font-size:15px">' + esc(r.text) + '</p>' : '') +
+    (r.apps ? '<div class="apps">' + r.apps.map(a => '<span>' + esc(a) + '</span>').join("") + '</div>' : '') + '</div>').join("");
+
+  // food
+  if (T.food) {
+    $("foodTitle").textContent = T.food.title;
+    $("foodSub").textContent = T.food.sub;
+    $("foodList").innerHTML = T.food.list.map(f => '<div class="card"><span class="ftag' + (f.kind === "烤肉" ? "" : " b") + '">' + esc(f.kind) + '</span><h3>' + esc(f.name) + '</h3><p class="kr">' + esc(f.kr) + '</p><p>' + esc(f.why) + '</p><div class="meta">' + esc(f.meta) + '</div>' +
+      '<a class="meta" href="https://map.naver.com/p/search/' + encodeURIComponent(f.kr) + '" target="_blank" rel="noopener">Naver Map 查詢</a></div>').join("");
+  }
+
+  // money
+  const RATES = [["台灣銀行換現鈔", 37.12], ["市場中間價（參考）", 40.02], ["韓國機場換錢所（看看板）", 37.12], ["自己輸入", null]];
+  $("rateSel").innerHTML = RATES.map((r, i) => '<option value="' + i + '">' + r[0] + '</option>').join("");
+  const saved = store.get("money", {});
+  ["twd","rate","ppl","nDays","perDay","tm"].forEach(k => { if (saved[k] != null && $(k)) $(k).value = saved[k]; });
+  if (!$("rate").value) $("rate").value = RATES[0][1];
+  if (saved.sel != null) $("rateSel").value = saved.sel;
+  function calc(from) {
+    const r = parseFloat($("rate").value) || 0;
+    if (from === "krw") $("twd").value = r ? Math.round((parseFloat($("krw").value) || 0) / r) : 0;
+    else $("krw").value = Math.round((parseFloat($("twd").value) || 0) * r);
+    const twd = parseFloat($("twd").value) || 0, mid = 40.02;
+    $("cmp").innerHTML = [["你選的匯率", r], ["市場中間價", mid]].map(x => '<div><span>' + x[0] + '</span><i style="width:' + Math.min(100, x[1] / mid * 100) + '%"></i><span>₩' + fmt(twd * x[1]) + '</span></div>').join("") +
+      (r && r < mid ? '<div><span>少換到</span><span></span><span>約 NT$' + fmt(twd - twd * r / mid) + '</span></div>' : '');
+    const ppl = +$("ppl").value || 0, d = +$("nDays").value || 0, per = +$("perDay").value || 0, tm = +$("tm").value || 0;
+    const total = ppl * (d * per + tm);
+    $("cashOut").innerHTML = '₩' + fmt(total) + '<small>約 NT$' + fmt(total / (r || 37.12)) + '（用上面的匯率）＝ ' + ppl + ' 人 × (' + d + ' 天 × ₩' + fmt(per) + ' ＋ T-money ₩' + fmt(tm) + ')</small>';
+    store.set("money", { twd: $("twd").value, rate: $("rate").value, sel: $("rateSel").value, ppl: $("ppl").value, nDays: $("nDays").value, perDay: $("perDay").value, tm: $("tm").value });
+  }
+  $("rateSel").addEventListener("change", e => { const r = RATES[+e.target.value][1]; if (r) $("rate").value = r; else $("rate").focus(); calc(); });
+  $("krw").addEventListener("input", () => calc("krw"));
+  ["twd","rate","ppl","nDays","perDay","tm"].forEach(k => $(k).addEventListener("input", () => calc()));
+  calc();
+
+  // bookings
+  $("bkSub").textContent = T.bkSub;
+  const fill = s => esc(s).replace(/＿/g, '<i class="blank">待填</i>');
+  $("bkList").innerHTML = T.bookings.map(b => '<div class="item"><div class="w">' + esc(b[0]) + '<small>' + esc(b[1]) + '</small></div><div><b>' + esc(b[2]) + '</b><span>' + fill(b[3]) + '</span></div></div>').join("");
+
+  // entry
+  const ea = D(T.start); ea.setDate(ea.getDate() - 3);
+  $("eaDate").textContent = (ea.getMonth()+1) + "/" + ea.getDate();
+  $("eaHotel").textContent = "住宿地址和電話（" + T.stay + "）";
+  $("sesWhere").textContent = T.ses;
+
+  // weather
+  $("wxTitle").textContent = T.wx.title;
+  const mn = -12, mx = 14, pct = v => (v - mn) / (mx - mn) * 100;
+  $("wx").innerHTML = '<div class="card city"><h3>' + esc(T.wx.city) + '・一月平均</h3><div class="t"><div>白天最高<b>' + T.wx.hi + '°</b></div><div class="lo">晚上最低<b>' + T.wx.lo + '°</b></div></div>' +
+    '<div class="bar"><i style="left:' + pct(T.wx.lo) + '%;width:' + (pct(T.wx.hi) - pct(T.wx.lo)) + '%"></i></div><div class="scale"><span>' + mn + '°</span><span>0°</span><span>' + mx + '°</span></div></div>' +
+    '<div class="card city"><h3>怎麼穿</h3><p style="margin:0">' + esc(T.wx.wear) + '</p></div>';
+  $("wxLinks").innerHTML = T.wx.links.map(l => '<a href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join("");
+
+  // packing
+  const base = T.packing, groups = Object.keys(base);
+  $("newGroup").innerHTML = groups.map(g => '<option>' + esc(g) + '</option>').join("");
+  let extra = store.get("pk.extra", []), done = store.get("pk.done", {}), hidden = store.get("pk.hidden", {});
+  const items = () => {
+    const out = [];
+    groups.forEach(g => base[g].forEach((x, i) => { const id = g + ":" + i; if (!hidden[id]) out.push({ id, g, t: x[0], n: x[1] }); }));
+    extra.forEach(x => out.push({ id: x.id, g: x.g, t: x.t, n: "" }));
+    return out;
+  };
+  function renderPk() {
+    const list = items(), n = list.filter(x => done[x.id]).length;
+    $("progText").textContent = "已準備 " + n + " / " + list.length;
+    $("progFill").style.width = (list.length ? n / list.length * 100 : 0) + "%";
+    $("groups").innerHTML = groups.map(g => '<div class="grp"><h3>' + esc(g) + '</h3>' + list.filter(x => x.g === g).map(x =>
+      '<label class="' + (done[x.id] ? "done" : "") + '"><input type="checkbox" data-id="' + esc(x.id) + '"' + (done[x.id] ? " checked" : "") + '><span class="t">' + esc(x.t) +
+      (x.n ? '<small>' + esc(x.n) + '</small>' : '') + '</span><button type="button" class="x" data-del="' + esc(x.id) + '" aria-label="刪除 ' + esc(x.t) + '">✕</button></label>').join("") + '</div>').join("");
+  }
+  $("groups").addEventListener("change", e => { const id = e.target.dataset.id; if (!id) return; if (e.target.checked) done[id] = true; else delete done[id]; store.set("pk.done", done); renderPk(); });
+  $("groups").addEventListener("click", e => {
+    const id = e.target.dataset && e.target.dataset.del; if (!id) return; e.preventDefault();
+    if (extra.some(x => x.id === id)) { extra = extra.filter(x => x.id !== id); store.set("pk.extra", extra); } else { hidden[id] = true; store.set("pk.hidden", hidden); }
+    delete done[id]; store.set("pk.done", done); renderPk();
+  });
+  $("addForm").addEventListener("submit", e => { e.preventDefault(); const t = $("newItem").value.trim(); if (!t) return; extra.push({ id: "x" + Date.now().toString(36), g: $("newGroup").value, t }); store.set("pk.extra", extra); $("newItem").value = ""; renderPk(); });
+  $("resetBtn").addEventListener("click", () => { done = {}; store.set("pk.done", done); renderPk(); });
+  renderPk();
+
+  // sos
+  $("sosList").innerHTML = T.sos.map(s => '<div class="card"><span>' + esc(s[0]) + '</span><b>' + esc(s[1]) + '</b><span>' + esc(s[2]) + '</span></div>').join("");
+  $("rules").innerHTML = T.rules.map(r => '<li>' + esc(r) + '</li>').join("");
+
+  addEventListener("claude:export", e => e.detail.setRows("#groups", items().map(x => ({ 分類: x.g, 物品: x.t, 備註: x.n || "", 已準備: done[x.id] ? "是" : "否" }))));
+}
+</script>
+</body>
+</html>
