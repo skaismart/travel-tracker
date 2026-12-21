@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>首爾 7 天家庭手帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4ecdf;--card:#fffaf1;--ink:#4a3a2c;--mute:#8a7766;--soft:#e8dccb;--dash:#c8b49c;
+--pink:#fde2e4;--pinkd:#e26d7d;--yel:#fdf0c2;--blue:#dcecf6;--blued:#3f7fb0;--green:#dff3e3;--greend:#3c9a5a;--lav:#ece4f7;--peach:#ffe6d2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+background-image:linear-gradient(rgba(74,58,44,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(74,58,44,.05) 1px,transparent 1px);background-size:22px 22px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blued);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 14px 110px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:3px 3px 0 var(--soft)}
+.dash{border:2px dashed var(--dash);border-radius:16px}
+.mute{color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--ink);border-radius:99px;padding:1px 10px;font-size:13px;background:var(--card);white-space:nowrap}
+.btn{border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:6px 14px;min-height:40px;box-shadow:2px 2px 0 var(--soft);font-weight:700}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--soft)}
+.btn.g{background:var(--green)}.btn.p{background:var(--pink)}.btn.y{background:var(--yel)}.btn.b{background:var(--blue)}
+.sm{min-height:34px;padding:3px 12px;font-size:14px;border-radius:12px}
+.empty{padding:16px;text-align:center;color:var(--mute)}
+h1{font-size:22px;line-height:1.2;margin:0}
+h2{font-size:18px;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+header{padding:14px 2px 8px}
+.tl{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sync{display:flex;align-items:center;gap:8px;margin-top:10px;padding:6px 10px;flex-wrap:wrap}
+.sync .st{flex:1;font-size:14px}
+.st.ok::before{content:"✅ "}.st.bad::before{content:"⚠️ "}.st.busy::before{content:"⏳ "}.st.local::before{content:"📱 "}
+
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 12px 10px;background:var(--paper);border-top:2px solid var(--ink);z-index:9}
+nav.tabs button{border:2px solid transparent;border-radius:14px;background:none;padding:6px 2px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+nav.tabs button i{font-style:normal;font-size:21px;line-height:1}
+nav.tabs button.on{background:var(--yel);border-color:var(--ink)}
+.pane{display:none}.pane.on{display:block}
+section.blk{margin:12px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="tl">
+    <div><h1 id="tTitle"></h1><div class="mute" id="tSub" style="font-size:14px"></div></div>
+    <button class="btn p sm" id="btnSync" type="button">☁️ 雲端同步</button>
+  </div>
+  <div class="sync dash"><span class="st busy" id="st">連線中</span><span class="chip" id="cd"></span><button class="btn b sm" id="btnPull" type="button">🔄 拉取最新</button></div>
+</header>
+
+<style>
+.wx{padding:12px 14px}
+.wxh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:4px 10px;font-size:14px;min-height:32px}
+.seg button.on{background:var(--blue);font-weight:700}
+.now{display:flex;gap:12px;align-items:center;background:var(--blue);border-radius:16px;padding:8px 14px;margin:10px 0}
+.now .ic{font-size:34px}
+.days7{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.d7{background:#fbf3e4;border:1.5px solid #d9c7ad;border-radius:12px;text-align:center;padding:5px 2px;font-size:12.5px}
+.d7 .ic{font-size:19px}
+.d7.trip{background:var(--yel)}
+.tip{margin-top:8px;padding:7px 12px;font-size:13.5px;background:#fff6ec}
+.daychips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.daychips button{flex:none;border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:5px 12px;text-align:left;font-size:12.5px;line-height:1.25;min-width:82px}
+.daychips button b{display:block;font-size:15px}
+.daychips button.on{background:var(--yel);box-shadow:2px 2px 0 var(--soft)}
+.daychips button.today{border-color:var(--pinkd)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 2px 10px;flex-wrap:wrap}
+.dhead h2 button{border:0;background:none;padding:0;font-weight:700;text-align:left}
+.dhead h2 button::after{content:" ✎";font-size:14px;color:var(--mute)}
+.acts{display:flex;gap:6px}
+.tline{position:relative;padding-left:18px}
+.tline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;border-left:2px dashed var(--dash)}
+.ev{position:relative;display:flex;gap:8px;align-items:stretch;margin:0 0 10px;padding:0}
+.ev::before{content:"";position:absolute;left:-17px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
+.ev .body{flex:1;border:0;background:none;text-align:left;padding:10px 12px}
+.ev.next{background:#fff0f2;border-color:var(--pinkd)}
+.ev.next::before{background:var(--pinkd)}
+.ev .r1{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:2px}
+.time{font-weight:700;border:1.5px solid var(--ink);border-radius:10px;padding:0 8px;background:#fff;font-variant-numeric:tabular-nums}
+.ev .t{font-weight:700;font-size:16.5px;display:block}
+.ev .n{font-size:14px;color:var(--mute);display:block;margin-top:2px}
+.mv{display:none;flex-direction:column;justify-content:center;gap:6px;padding:6px 8px 6px 0}
+.sorting .mv{display:flex}
+.mv button{border:1.5px solid var(--ink);border-radius:10px;background:var(--yel);width:40px;height:36px;font-size:16px}
+.mv button:disabled{opacity:.3}
+.nextlbl{font-size:12px;color:var(--pinkd);font-weight:700}
+</style>
+<main>
+<div class="pane on" id="p-plan">
+  <section class="blk box wx">
+    <div class="wxh"><b>🌤️ 天氣</b><div class="seg" id="wxSeg"></div></div>
+    <div id="wxBody"><div class="empty">讀取天氣中…</div></div>
+  </section>
+  <div class="daychips" id="dayChips"></div>
+  <div class="dhead"><h2 id="dayTitle"></h2><div class="acts"><button class="btn y sm" type="button" id="btnSort">↕ 調整順序</button><button class="btn g sm" type="button" data-add="item">＋ 新增</button></div></div>
+  <div class="tline" id="planList"></div>
+</div>
+
+<style>
+.sum{padding:16px}
+.sum .big{font-size:32px;font-weight:700;line-height:1.1;margin:4px 0}
+.rate{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:8px;flex-wrap:wrap}
+.rate input{width:96px;border:1.5px solid var(--ink);border-radius:10px;padding:4px 8px;background:#fff;min-height:36px;font-size:16px}
+.ledgers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed #d9c7ad}
+.lg{border:2px solid var(--ink);border-radius:14px;padding:8px 10px;text-align:left;background:var(--pink)}
+.lg:nth-child(3n+2){background:var(--yel)}.lg:nth-child(3n){background:var(--blue)}
+.lg.on{outline:3px solid var(--ink);outline-offset:1px}
+.lg b{display:block;font-size:17px}
+.lg small{color:var(--mute)}
+.exday{margin:14px 2px 6px;font-weight:700}
+.ex{display:flex;width:100%;text-align:left;gap:10px;align-items:center;padding:10px 12px;margin-bottom:8px}
+.ex .e{font-size:22px}
+.ex .m{flex:1}
+.ex .m small{display:block;color:var(--mute);font-size:12.5px}
+.ex .a{text-align:right;font-weight:700;white-space:nowrap}
+.ex .a small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+</style>
+<div class="pane" id="p-money">
+  <section class="blk box sum">
+    <div class="mute" id="sumLbl">全部總花費</div>
+    <div class="big" id="sumTwd">NT$ 0</div>
+    <div class="mute" id="sumKrw"></div>
+    <div class="rate">💱 1 韓元 = <input id="rateIn" type="number" step="0.0001" inputmode="decimal" aria-label="匯率"> 台幣 <button class="btn sm" type="button" id="rateSave">更新匯率</button></div>
+    <div class="ledgers" id="ledgers"></div>
+  </section>
+  <div class="dhead"><h2>帳目</h2><button class="btn g sm" type="button" data-add="expense">＋ 記一筆</button></div>
+  <div id="exList"></div>
+</div>
+
+<style>
+.qadd{display:flex;gap:6px;margin:8px 0 10px}
+.qadd input,.qadd select{flex:1;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;min-height:44px;font-size:16px}
+.qadd select{flex:0 0 auto;max-width:40%}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1.5px dashed #d9c7ad}
+.chk li:last-child{border-bottom:0}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--greend);flex:none}
+.chk .x{flex:1}
+.chk .x small{display:block;color:var(--mute);font-size:13px}
+.chk li.done .x>span{text-decoration:line-through;color:var(--mute)}
+.chk .ed{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px;min-height:28px}
+.grp{margin:12px 0 4px 4px;font-weight:700}
+.prog{height:12px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff;margin:6px 0 2px}
+.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+</style>
+<div class="pane" id="p-list">
+  <div class="seg" id="listSeg" style="margin:4px 0 8px"><button data-l="todo" class="on" type="button">✅ 行前待辦</button><button data-l="pack" type="button">🧳 行李清單</button></div>
+  <div id="listBody"></div>
+</div>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-p="plan" class="on"><i>🗓️</i>每日行程</button>
+  <button type="button" data-p="money"><i>💰</i>旅遊記帳</button>
+  <button type="button" data-p="list"><i>✅</i>行前清單</button>
+</nav>
+</div>
+
+<style>
+dialog{border:2px solid var(--ink);border-radius:22px;padding:0;width:min(480px,94vw);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--soft)}
+dialog::backdrop{background:rgba(60,45,30,.45)}
+dialog form{padding:16px 18px}
+dialog h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+dialog label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+dialog input,dialog select,dialog textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;min-height:44px;font-size:16px}
+dialog textarea{min-height:76px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{margin:0;display:inline-flex}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.pills span{border:1.5px solid var(--ink);border-radius:99px;padding:4px 10px;font-size:14px;color:var(--ink);background:#fff;cursor:pointer}
+.pills input:checked+span{background:var(--yel);font-weight:700}
+.pills input:focus-visible+span{outline:2px solid var(--blued)}
+dialog menu{display:flex;gap:8px;padding:0;margin:16px 0 0;flex-wrap:wrap}
+dialog menu .sp{flex:1}
+.x{border:0;background:none;font-size:20px;min-height:32px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<dialog id="dlg"><form method="dialog" id="dlgForm">
+  <h3><span id="dlgT"></span><button class="x" value="cancel" formnovalidate aria-label="關閉">✕</button></h3>
+  <div id="dlgF"></div>
+  <menu><button class="btn p sm" type="button" id="dlgDel">🗑 刪除</button><span class="sp"></span><button class="btn sm" value="cancel" formnovalidate>取消</button><button class="btn g sm" value="ok" id="dlgOk">💾 儲存</button></menu>
+</form></dialog>
+
+<script>
+// ===== 初始資料：試算表裡還沒有這個行程代碼時，會自動寫入這份 =====
+const DEFAULT_DATA = __DEFAULT_DATA__;
+</script>
+<script>
+(function () {
+"use strict";
+let GAS_URL = "", TRIP_CODE = "";
+
+// ===================================================================
+//  雲端同步設定：把 Apps Script 部署好的 /exec 網址貼在 DEFAULT_GAS_URL
+// ===================================================================
+function initSyncConfigFromUrl() {
+  const DEFAULT_GAS_URL = "";            // ← 貼上 https://script.google.com/macros/s/……/exec
+  const DEFAULT_TRIP_CODE = "SEOUL2027"; // ← 行程代碼，同一份資料大家用同一個
+
+  GAS_URL = DEFAULT_GAS_URL;
+  TRIP_CODE = DEFAULT_TRIP_CODE;
+  // 網址參數可以覆蓋：?gas=…&code=…（內嵌到 Google 協作平台時不需要）
+  try {
+    const p = new URLSearchParams(location.search);
+    if (p.get("gas")) GAS_URL = p.get("gas");
+    if (p.get("code")) TRIP_CODE = p.get("code");
+  } catch (e) {}
+  // 自己在「雲端同步」視窗另外設定過的話，以那個為準（讀不到也沒關係）
+  const saved = store.get("cfg", null);
+  if (saved && saved.url && !DEFAULT_GAS_URL) { GAS_URL = saved.url; TRIP_CODE = saved.code || TRIP_CODE; }
+}
+
+// ---------- 小工具 ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.round(n).toLocaleString("zh-TW");
+const store = {
+  get(k, d) { try { const v = window.localStorage.getItem("seoulbook." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { window.localStorage.setItem("seoulbook." + k, JSON.stringify(v)); } catch (e) {} }
+};
+const WK = ["日","一","二","三","四","五","六"];
+const D = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const md = s => { const d = D(s); return (d.getMonth()+1) + "/" + d.getDate(); };
+const wk = s => "週" + WK[D(s).getDay()];
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+const CATS = { 交通:["🚇","var(--blue)"], 美食:["🍜","var(--peach)"], 景點:["📸","var(--green)"], 購物:["🛍️","var(--pink)"], 追星:["💜","var(--lav)"], 活動:["⛷️","var(--lav)"], 住宿:["🏨","var(--yel)"], 其他:["📌","#eee"] };
+const ECATS = { 餐飲:"🍜", 交通:"🚇", 住宿:"🏨", 購物:"🛍️", 門票:"🎟️", 美容:"💆", 其他:"📌" };
+
+// ---------- 狀態 ----------
+let data = store.get("data", null) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+let me = store.get("me", "");
+const st = (t, c) => { $("st").textContent = t; $("st").className = "st " + (c || ""); };
+const dates = () => { const o = [], d = D(data.start), e = D(data.end); while (d <= e) { o.push(ymd(d)); d.setDate(d.getDate()+1); } return o; };
+
+// ---------- 雲端 ----------
+async function pull(quiet) {
+  if (!GAS_URL) { st("本機模式（還沒設定雲端網址）", "local"); return; }
+  if (!quiet) st("同步中…", "busy");
+  try {
+    const r = await fetch(GAS_URL + (GAS_URL.includes("?") ? "&" : "?") + "code=" + encodeURIComponent(TRIP_CODE) + "&t=" + Date.now(), { cache: "no-store" });
+    const j = await r.json();
+    if (j.status !== "ok") throw new Error(j.error || "讀取失敗");
+    if (!j.data) { await post({ action: "init", data }); return; } // 第一次：把初始資料寫進試算表
+    setData(j.data);
+    st("已同步 " + hhmm(), "ok");
+  } catch (e) { st("連不上試算表，顯示上次的資料", "bad"); }
+}
+async function post(body) {
+  const r = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ code: TRIP_CODE }, body)) });
+  const j = await r.json();
+  if (j.status !== "ok") throw new Error(j.error || "寫入失敗");
+  setData(j.data); st("已同步 " + hhmm(), "ok");
+}
+function setData(d) { if (JSON.stringify(d) === JSON.stringify(data)) return; data = d; store.set("data", data); render(); }
+// 變更：先改畫面，再送到試算表；伺服器回傳最新整份資料
+async function change(ops) {
+  ops.forEach(op => applyOp(data, op)); store.set("data", data); render();
+  if (!GAS_URL) { st("本機模式：只存在這台手機", "local"); return; }
+  st("儲存中…", "busy");
+  try { await post({ action: "ops", ops }); } catch (e) { st("沒存到雲端，請按拉取最新後再改一次", "bad"); }
+}
+function applyOp(d, op) {
+  if (op.type === "set") { d[op.key] = op.value; return; }
+  const list = d[op.col] = d[op.col] || [];
+  const i = list.findIndex(x => x.id === (op.item ? op.item.id : op.id));
+  if (op.type === "upsert") { if (i >= 0) list[i] = op.item; else list.push(op.item); }
+  else if (op.type === "delete") { if (i >= 0) list.splice(i, 1); }
+  else if (op.type === "reorder") op.ids.forEach((id, n) => { const it = list.find(x => x.id === id); if (it) it.order = n; });
+}
+
+// ---------- 標題 ----------
+function renderHead() {
+  $("tTitle").textContent = data.title; document.title = data.title;
+  $("tSub").textContent = md(data.start) + "（" + wk(data.start) + "）– " + md(data.end) + "（" + wk(data.end) + "）・" + data.stay;
+  const t = new Date(); t.setHours(0,0,0,0); const l = Math.round((D(data.start) - t) / 864e5);
+  $("cd").textContent = l > 0 ? "⏳ 還有 " + l + " 天" : (t <= D(data.end) ? "✈️ 旅行中" : "🏠 已結束");
+}
+
+// ---------- 分頁 ----------
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(x => x.classList.toggle("on", x.id === "p-" + b.dataset.p)); window.scrollTo(0, 0); });
+
+// ---------- 天氣（Open-Meteo，免金鑰） ----------
+const WMO = c => c === 0 ? ["☀️","晴朗"] : c <= 2 ? ["🌤️","晴時多雲"] : c === 3 ? ["☁️","陰天"] : c <= 48 ? ["🌫️","霧"] : c <= 57 ? ["🌦️","毛毛雨"] : c <= 67 ? ["🌧️","下雨"] : c <= 77 ? ["❄️","下雪"] : c <= 82 ? ["🌧️","陣雨"] : c <= 86 ? ["🌨️","陣雪"] : ["⛈️","雷雨"];
+let WXI = 0;
+function initWx() {
+  $("wxSeg").innerHTML = data.weather.map((w, i) => '<button type="button" data-i="' + i + '"' + (i === WXI ? ' class="on"' : "") + ">" + esc(w.icon + " " + w.name) + "</button>").join("");
+}
+$("wxSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; WXI = +b.dataset.i; initWx(); loadWx(); });
+async function loadWx() {
+  const w = data.weather[WXI];
+  try {
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + w.lat + "&longitude=" + w.lon + "&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=16";
+    const j = await (await fetch(u)).json(), c = j.current, dd = j.daily, k0 = WMO(c.weather_code);
+    const tripIdx = dd.time.map((t, i) => i).filter(i => dd.time[i] >= data.start && dd.time[i] <= data.end);
+    const show = tripIdx.length ? tripIdx : [0,1,2,3,4,5,6];
+    $("wxBody").innerHTML = '<div class="now"><span class="ic">' + k0[0] + '</span><div><small class="mute">' + esc(w.name) + " 現在</small><br><b style='font-size:21px'>" + Math.round(c.temperature_2m) + "°C・" + k0[1] + '</b><br><small class="mute">體感 ' + Math.round(c.apparent_temperature) + "°C</small></div></div>" +
+      '<div class="days7">' + show.map(i => { const k = WMO(dd.weather_code[i]), t = dd.time[i]; return '<div class="d7' + (t >= data.start && t <= data.end ? " trip" : "") + '">' + md(t) + '<div class="ic">' + k[0] + "</div>" + Math.round(dd.temperature_2m_min[i]) + "°/" + Math.round(dd.temperature_2m_max[i]) + "°<br>💧" + (dd.precipitation_probability_max[i] ?? 0) + "%</div>"; }).join("") + "</div>" +
+      '<div class="tip dash">' + (tripIdx.length ? "🟡 黃色是旅行那幾天。" : "出發前 16 天內才看得到旅行日的預報，現在先顯示最近一週。") + " " + esc(data.weatherTip || "") + "</div>";
+  } catch (e) { $("wxBody").innerHTML = '<div class="tip dash">天氣讀不到。' + esc(data.weatherTip || "") + "</div>"; }
+}
+
+// ---------- 每日行程 ----------
+const today = ymd(new Date());
+let DAY = null, SORTING = false;
+const dayItems = d => (data.items || []).filter(x => x.date === d).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.time || "99").localeCompare(String(b.time || "99")));
+function renderPlan() {
+  const ds = dates();
+  if (!DAY || !ds.includes(DAY)) DAY = ds.includes(today) ? today : ds[0];
+  $("dayChips").innerHTML = ds.map((d, i) => '<button type="button" data-d="' + d + '" class="' + (d === DAY ? "on " : "") + (d === today ? "today" : "") + '">Day ' + (i+1) + "<b>" + md(d) + " " + wk(d) + "</b></button>").join("");
+  const dt = (data.days || []).find(x => x.date === DAY);
+  $("dayTitle").innerHTML = "Day " + (ds.indexOf(DAY) + 1) + "｜" + '<button type="button" id="editDay">' + esc(dt && dt.title ? dt.title : "這天的主題") + "</button>";
+  const list = dayItems(DAY), now = hhmm();
+  const nextId = DAY === today ? (list.find(x => (x.time || "99") >= now) || {}).id : null;
+  $("planList").className = "tline" + (SORTING ? " sorting" : "");
+  $("btnSort").textContent = SORTING ? "✔ 排好了" : "↕ 調整順序";
+  $("planList").innerHTML = list.map((x, i) => { const c = CATS[x.cat] || CATS["其他"];
+    return '<div class="box ev' + (x.id === nextId ? " next" : "") + '"><button type="button" class="body" data-edit="' + esc(x.id) + '"><span class="r1">' + (x.time ? '<span class="time">' + esc(x.time) + "</span>" : "") +
+      '<span class="chip" style="background:' + c[1] + '">' + c[0] + " " + esc(x.cat || "其他") + "</span>" + (x.id === nextId ? '<span class="nextlbl">▶ 下一站</span>' : "") + '</span><span class="t">' + esc(x.title) + "</span>" + (x.note ? '<span class="n">' + esc(x.note) + "</span>" : "") + "</button>" +
+      '<div class="mv"><button type="button" data-up="' + esc(x.id) + '" aria-label="往上"' + (i === 0 ? " disabled" : "") + '>▲</button><button type="button" data-down="' + esc(x.id) + '" aria-label="往下"' + (i === list.length - 1 ? " disabled" : "") + ">▼</button></div></div>"; }).join("") ||
+    '<div class="empty">這天還沒有安排，按「＋ 新增」。</div>';
+}
+$("dayChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { DAY = b.dataset.d; SORTING = false; renderPlan(); } });
+$("btnSort").addEventListener("click", () => { SORTING = !SORTING; renderPlan(); });
+$("planList").addEventListener("click", e => {
+  const b = e.target.closest("[data-up],[data-down]"); if (!b) return;
+  const ids = dayItems(DAY).map(x => x.id), id = b.dataset.up || b.dataset.down, i = ids.indexOf(id), j = b.dataset.up ? i - 1 : i + 1;
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  change([{ type: "reorder", col: "items", ids }]);
+});
+// 新增行程時依時間插到適當位置
+function orderOpsFor(item) {
+  const others = dayItems(item.date).filter(x => x.id !== item.id);
+  let pos = others.length;
+  if (item.time) { const k = others.findIndex(x => x.time && x.time > item.time); if (k >= 0) pos = k; }
+  const ids = others.map(x => x.id); ids.splice(pos, 0, item.id);
+  return { type: "reorder", col: "items", ids };
+}
+
+// ---------- 記帳 ----------
+let LEDGER = "";
+const rate = () => parseFloat(data.rate) || 0.025;
+const twd = x => { const a = parseFloat(x.amount) || 0; return x.currency === "TWD" ? a : a * rate(); };
+function renderMoney() {
+  const ex = data.expenses || [], led = (data.people || []).concat(["共同"]);
+  const pick = LEDGER ? ex.filter(x => (x.payer || "共同") === LEDGER) : ex;
+  const tot = pick.reduce((s, x) => s + twd(x), 0);
+  $("sumLbl").textContent = LEDGER ? LEDGER + " 的花費（再點一次看全部）" : "全部總花費";
+  $("sumTwd").textContent = "NT$ " + fmt(tot);
+  $("sumKrw").textContent = "約 ₩" + fmt(tot / rate()) + "・共 " + pick.length + " 筆";
+  if (document.activeElement !== $("rateIn")) $("rateIn").value = rate();
+  $("ledgers").innerHTML = led.map(p => { const l = ex.filter(x => (x.payer || "共同") === p), s = l.reduce((a, x) => a + twd(x), 0);
+    return '<button type="button" class="lg' + (LEDGER === p ? " on" : "") + '" data-led="' + esc(p) + '">' + (p === "共同" ? "🤝 " : "🙂 ") + esc(p) + " <small>" + l.length + " 筆</small><b>NT$ " + fmt(s) + "</b><small>₩" + fmt(s / rate()) + "</small></button>"; }).join("");
+  const by = {}; pick.forEach(x => (by[x.date || ""] = by[x.date || ""] || []).push(x));
+  const ds = dates();
+  $("exList").innerHTML = Object.keys(by).sort().reverse().map(d => '<div class="exday">' + (d ? (ds.includes(d) ? "Day " + (ds.indexOf(d) + 1) + "・" : "") + md(d) : "出發前") + "</div>" + by[d].map(x =>
+    '<button type="button" class="box ex" data-edit="' + esc(x.id) + '"><span class="e">' + (ECATS[x.cat] || "📌") + '</span><span class="m">' + esc(x.title) + "<small>" + esc(x.payer || "共同") + (x.note ? "・" + esc(x.note) : "") + '</small></span><span class="a">' + (x.currency === "TWD" ? "NT$ " : "₩") + fmt(parseFloat(x.amount) || 0) + "<small>" + (x.currency === "TWD" ? "" : "≈ NT$ " + fmt(twd(x))) + "</small></span></button>").join("")).join("") ||
+    '<div class="empty">還沒有帳目，按「＋ 記一筆」。</div>';
+}
+$("ledgers").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { LEDGER = LEDGER === b.dataset.led ? "" : b.dataset.led; renderMoney(); } });
+$("rateSave").addEventListener("click", () => { const v = parseFloat($("rateIn").value); if (v > 0) change([{ type: "set", key: "rate", value: v }]); });
+
+// ---------- 清單 ----------
+let LIST = "todo";
+$("listSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; LIST = b.dataset.l; $("listSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderList(); });
+function renderList() {
+  const l = (data.checklist || []).filter(x => (x.list || "todo") === LIST), n = l.filter(x => x.done).length;
+  const groups = [...new Set(l.map(x => x.group || ""))];
+  const li = x => '<li class="' + (x.done ? "done" : "") + '"><input type="checkbox" data-done="' + esc(x.id) + '"' + (x.done ? " checked" : "") + ' aria-label="完成 ' + esc(x.text) + '"><div class="x"><span>' + esc(x.text) + "</span>" + (x.note ? "<small>" + esc(x.note) + "</small>" : "") + (x.done && x.by ? "<small>✔ " + esc(x.by) + "</small>" : "") + '</div><button type="button" class="ed" data-edit="' + esc(x.id) + '" aria-label="修改">✎</button></li>';
+  $("listBody").innerHTML = '<form class="qadd" id="qadd"><input id="qText" placeholder="' + (LIST === "todo" ? "新增一件要做的事…" : "加一樣要帶的東西…") + '" aria-label="新增">' +
+    (LIST === "pack" ? '<select id="qGroup" aria-label="分類">' + groups.map(g => "<option>" + esc(g) + "</option>").join("") + "</select>" : "") + '<button class="btn g sm">＋</button></form>' +
+    '<div class="mute" style="font-size:13px">完成 ' + n + " / " + l.length + '</div><div class="prog"><i style="width:' + (l.length ? n / l.length * 100 : 0) + '%"></i></div>' +
+    (LIST === "todo" ? '<ul class="box chk" style="margin-top:8px">' + l.filter(x => !x.done).concat(l.filter(x => x.done)).map(li).join("") + "</ul>"
+      : groups.map(g => '<div class="grp">' + esc(g || "其他") + '</div><ul class="box chk">' + l.filter(x => (x.group || "") === g).map(li).join("") + "</ul>").join(""));
+}
+$("listBody").addEventListener("submit", e => {
+  e.preventDefault(); const t = $("qText").value.trim(); if (!t) return;
+  change([{ type: "upsert", col: "checklist", item: { id: uid("c"), list: LIST, group: LIST === "pack" ? ($("qGroup") ? $("qGroup").value : "") : "", text: t, done: false } }]);
+  setTimeout(() => { const i = $("qText"); if (i) i.focus(); }, 30);
+});
+document.addEventListener("change", e => { const id = e.target.dataset && e.target.dataset.done; if (!id) return;
+  const it = (data.checklist || []).find(x => x.id === id); if (it) change([{ type: "upsert", col: "checklist", item: Object.assign({}, it, { done: e.target.checked, by: me || "" }) }]); });
+
+// ---------- 編輯視窗 ----------
+const pills = (name, opts, val) => '<div class="pills">' + opts.map(o => '<label><input type="radio" name="' + name + '" value="' + esc(o[0]) + '"' + (o[0] === val ? " checked" : "") + "><span>" + esc(o[1]) + "</span></label>").join("") + "</div>";
+const inp = (id, label, v, extra) => '<label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(v == null ? "" : v) + '" ' + (extra || "") + ">";
+const area = (id, label, v) => '<label for="' + id + '">' + label + '</label><textarea id="' + id + '">' + esc(v || "") + "</textarea>";
+const radio = n => { const r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ""; };
+const daySel = (v, allowNone) => '<label for="f_date">哪一天</label><select id="f_date">' + (allowNone ? '<option value="">出發前</option>' : "") + dates().map((d, i) => '<option value="' + d + '"' + (d === v ? " selected" : "") + ">Day " + (i+1) + "・" + md(d) + " " + wk(d) + "</option>").join("") + "</select>";
+let ED = null, DELARM = false;
+function openEd(kind, it) {
+  const isNew = !it;
+  if (kind === "item") it = it || { id: uid("i"), date: DAY, time: "", cat: "景點", title: "", note: "" };
+  if (kind === "expense") it = it || { id: uid("e"), date: dates().includes(today) ? today : "", payer: (data.people || []).includes(me) ? me : "共同", cat: "餐飲", title: "", amount: "", currency: "KRW", note: "" };
+  if (kind === "day") it = it || { id: uid("d"), date: DAY, title: "" };
+  ED = { kind, it, isNew };
+  const F = {
+    item: ["行程", '<div class="row2">' + inp("f_time", "時間（可空白）", it.time, 'type="time"') + "<div>" + daySel(it.date) + "</div></div><label>分類</label>" + pills("f_cat", Object.keys(CATS).map(c => [c, CATS[c][0] + " " + c]), it.cat) + inp("f_title", "要做什麼", it.title, "required") + area("f_note", "備註（地址、注意事項…）", it.note)],
+    day: ["這天的主題", inp("f_title", "主題", it.title, "required")],
+    expense: ["一筆花費", '<div class="row2">' + inp("f_amount", "金額", it.amount, 'type="number" inputmode="decimal" min="0" step="any" required') + "<div><label>幣別</label>" + pills("f_cur", [["KRW","₩ 韓元"],["TWD","NT$ 台幣"]], it.currency) + "</div></div>" + inp("f_title", "買了什麼", it.title, "required") + "<label>誰付的</label>" + pills("f_payer", (data.people || []).concat(["共同"]).map(p => [p, p]), it.payer) + "<label>類別</label>" + pills("f_cat", Object.keys(ECATS).map(c => [c, ECATS[c] + " " + c]), it.cat) + daySel(it.date, true) + inp("f_note", "備註", it.note)],
+    check: ["清單項目", inp("f_text", "內容", it && it.text, "required") + (it && it.list === "pack" ? inp("f_group", "分類", it.group) : "") + inp("f_note", "備註", it && it.note)],
+    sync: ["☁️ 雲端同步設定", '<div class="note">網址和代碼平常寫在 HTML 的 DEFAULT_GAS_URL、DEFAULT_TRIP_CODE。這裡改的只對這台裝置有效。</div>' + inp("f_url", "Apps Script 網址（/exec 結尾）", GAS_URL, 'placeholder="https://script.google.com/macros/s/…/exec"') + inp("f_code", "行程代碼", TRIP_CODE) + inp("f_me", "我是誰（打勾會顯示名字）", me) + inp("f_people", "旅伴名單（記帳用，逗號分開）", (data.people || []).join(","))],
+  }[kind];
+  $("dlgT").textContent = (kind === "sync" ? "" : isNew ? "新增" : "修改") + F[0];
+  $("dlgF").innerHTML = F[1];
+  $("dlgDel").hidden = isNew || kind === "day" || kind === "sync"; $("dlgDel").textContent = "🗑 刪除"; DELARM = false;
+  $("dlg").showModal();
+  const f = $("dlgF").querySelector("#f_amount") || $("dlgF").querySelector("#f_title,#f_text"); if (f && isNew) f.focus();
+}
+$("dlgForm").addEventListener("submit", e => {
+  if (!e.submitter || e.submitter.value !== "ok") return;
+  const { kind, it } = ED, v = id => $(id) ? $(id).value.trim() : "";
+  if (kind === "item") { const n = Object.assign({}, it, { time: v("f_time"), date: v("f_date"), cat: radio("f_cat"), title: v("f_title"), note: v("f_note") });
+    const ops = [{ type: "upsert", col: "items", item: n }]; if (ED.isNew || n.date !== it.date || n.time !== it.time) ops.push(orderOpsFor(n)); DAY = n.date; change(ops); }
+  if (kind === "day") { const d = (data.days || []).find(x => x.date === it.date) || it; change([{ type: "upsert", col: "days", item: Object.assign({}, d, { title: v("f_title") }) }]); }
+  if (kind === "expense") change([{ type: "upsert", col: "expenses", item: Object.assign({}, it, { amount: parseFloat(v("f_amount")) || 0, currency: radio("f_cur"), title: v("f_title"), payer: radio("f_payer"), cat: radio("f_cat"), date: v("f_date"), note: v("f_note") }) }]);
+  if (kind === "check") change([{ type: "upsert", col: "checklist", item: Object.assign({}, it, { text: v("f_text"), group: $("f_group") ? v("f_group") : it.group, note: v("f_note") }) }]);
+  if (kind === "sync") {
+    GAS_URL = v("f_url"); TRIP_CODE = v("f_code") || TRIP_CODE; me = v("f_me"); store.set("me", me); store.set("cfg", { url: GAS_URL, code: TRIP_CODE });
+    const pl = v("f_people").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    pull().then(() => { if (pl.join(",") !== (data.people || []).join(",")) change([{ type: "set", key: "people", value: pl }]); });
+  }
+});
+$("dlgDel").addEventListener("click", () => {
+  if (!ED || ED.isNew) return;
+  if (!DELARM) { DELARM = true; $("dlgDel").textContent = "再按一次確認刪除"; return; }
+  $("dlg").close();
+  const col = { item: "items", expense: "expenses", check: "checklist" }[ED.kind];
+  if (col) change([{ type: "delete", col, id: ED.it.id }]);
+});
+document.addEventListener("click", e => {
+  if (e.target.closest("#editDay")) return openEd("day", (data.days || []).find(x => x.date === DAY) || null);
+  const a = e.target.closest("[data-add]"); if (a) return openEd(a.dataset.add, null);
+  const b = e.target.closest("[data-edit]"); if (!b) return;
+  const id = b.dataset.edit;
+  let it = (data.items || []).find(x => x.id === id); if (it) return openEd("item", it);
+  it = (data.expenses || []).find(x => x.id === id); if (it) return openEd("expense", it);
+  it = (data.checklist || []).find(x => x.id === id); if (it) return openEd("check", it);
+});
+$("btnSync").addEventListener("click", () => openEd("sync", {}));
+$("btnPull").addEventListener("click", () => pull());
+
+function render() { renderHead(); renderPlan(); renderMoney(); renderList(); }
+
+// ---------- 開始：一打開就讀 DEFAULT_GAS_URL 並自動拉取 ----------
+initSyncConfigFromUrl();
+render(); initWx(); loadWx(); pull();
+setInterval(() => { if (!document.hidden && !$("dlg").open) pull(true); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(true); });
+})();
+</script>
+</body>
+</html>
