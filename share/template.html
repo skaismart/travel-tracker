@@ -65,6 +65,8 @@ nav.jump a:hover{background:var(--card)}
 .td .d{font-weight:700;color:var(--red)}
 .td b{display:block}
 .td span{color:var(--mute);font-size:15px}
+.td.ok b{color:var(--mute);text-decoration:line-through}
+.td.ok .d{color:var(--ok)}
 </style>
 <section id="todo"><div class="wrap">
   <h2>出發前待辦</h2>
@@ -89,7 +91,7 @@ nav.jump a:hover{background:var(--card)}
   <p class="sub" id="planSub"></p>
   <div class="days" id="days" tabindex="0" aria-label="每日行程，可左右滑動"></div>
   <div class="dnav"><button type="button" id="prevDay">← 前一天</button><button type="button" id="nextDay">後一天 →</button></div>
-  <p class="sample">這是建議行程，家人討論後再改。</p>
+  <p class="sample" id="planNote"></p>
 </div></section>
 
 <style>
@@ -160,7 +162,7 @@ nav.jump a:hover{background:var(--card)}
         <div><label for="days">天數</label><input id="nDays" type="number" min="1" value="__DAYS__"></div>
       </div>
       <label for="perDay">每人每天現金（韓元）</label>
-      <input id="perDay" type="number" min="0" step="5000" value="40000">
+      <input id="perDay" type="number" min="0" step="1000" value="__PERDAY__">
       <label for="tm">每人 T-money 第一次儲值（韓元）</label>
       <input id="tm" type="number" min="0" step="5000" value="__TMONEY__">
       <div class="out" id="cashOut"></div>
@@ -324,10 +326,11 @@ const T = __DATA__;
   $("jump").innerHTML = secs.map(s => '<a href="#' + s[0] + '">' + s[1] + '</a>').join("");
 
   // todo
-  $("todoList").innerHTML = T.todo.map(t => '<div class="td"><div class="d">' + esc(t[0]) + '</div><div><b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span></div></div>').join("");
+  $("todoList").innerHTML = T.todo.map(t => '<div class="td' + (t[3] ? ' ok' : '') + '"><div class="d">' + (t[3] ? '✓ 已完成' : esc(t[0])) + '</div><div><b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span></div></div>').join("");
 
   // plan
   $("planSub").textContent = T.planSub;
+  $("planNote").textContent = T.planNote || "";
   $("days").innerHTML = T.plan.map((d, i) => '<div class="day"><div class="dh"><b>Day ' + (i+1) + '</b><span>' + md(d.date) + '</span></div><h3>' + esc(d.title) + '</h3><ul>' +
     d.items.map(x => '<li>' + esc(x[0]) + (x[1] ? ' <small>' + esc(x[1]) + '</small>' : '') + '</li>').join("") + '</ul></div>').join("");
   const scrollDay = dir => { const el = $("days"), w = el.firstElementChild.offsetWidth + 14; el.scrollBy({ left: dir * w, behavior: "smooth" }); };
