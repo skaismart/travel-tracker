@@ -41,12 +41,19 @@ input,select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;ba
 .fact{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 14px}
 .fact span{font-size:13px;opacity:.85;display:block}
 .fact b{font-size:22px;line-height:1.2;display:block}
-.hero svg{width:100%;height:auto;max-height:320px}
+.mapcard{background:#f3f1ea;border-radius:14px;padding:6px;color:#14161c}
+.mscroll{overflow-x:auto;border-radius:10px}
+.mapcard svg{width:100%;height:auto;display:block;min-width:560px}
+.hero.wide .wrap{grid-template-columns:minmax(0,1fr)}
+.hero.wide .mapcard svg{min-width:820px}
+.mapcard p{margin:4px 8px 6px;font-size:12px;color:#5b6270}
+.mapcard a text{cursor:pointer}
+.mapcard a:hover text.lb,.mapcard a:focus text.lb{text-decoration:underline}
 nav.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.jump .wrap{display:flex;gap:4px;padding-block:6px;overflow-x:auto}
 nav.jump a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:99px;font-size:15px}
 nav.jump a:hover{background:var(--card)}
-@media(max-width:780px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:180px}.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:780px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:900px){nav.jump{position:static}}
 </style>
 <header class="hero"><div class="wrap">
@@ -55,7 +62,7 @@ nav.jump a:hover{background:var(--card)}
     <p class="lead" id="hLead"></p>
     <div class="facts" id="hFacts"></div>
   </div>
-  <svg id="map" viewBox="0 0 400 300" role="img" aria-label="韓國地圖"></svg>
+  <figure class="mapcard" style="margin:0"><div class="mscroll"><svg id="map" role="img" aria-label="地圖：飯店、機場和會去的地方"></svg></div><p id="mapNote"></p></figure>
 </div></header>
 <nav class="jump"><div class="wrap" id="jump"></div></nav>
 
@@ -311,14 +318,45 @@ const T = __DATA__;
   const status = left > 0 ? "還有 " + left + " 天" : (today <= D(T.end) ? "旅行中" : "已結束");
   $("hFacts").innerHTML = [["日期", md(T.start).replace(/（.）/,"") + "–" + md(T.end).replace(/（.）/,"")], ["倒數", status], ["住", T.stay]]
     .map(f => '<div class="fact"><span>' + f[0] + '</span><b>' + esc(f[1]) + '</b></div>').join("");
-  const cities = { seoul: [170, 88, "首爾"], busan: [266, 242, "釜山"] };
-  const c = cities[T.id];
-  $("map").innerHTML =
-    '<path d="M150 30 C175 22 205 28 222 40 C240 30 262 34 270 50 C282 72 292 100 300 130 C310 165 312 200 296 228 C284 250 262 262 238 268 C214 274 190 270 172 262 C150 254 128 246 118 226 C108 206 114 186 106 166 C98 146 104 124 112 106 C120 84 124 60 136 44 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>' +
-    Object.values(cities).map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="rgba(255,255,255,.6)"/>').join("") +
-    '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="10" fill="#ff5a72"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="20" fill="none" stroke="#ff5a72" stroke-width="2" opacity=".6"/>' +
-    '<text x="' + (c[0] + (T.id === "busan" ? -28 : 28)) + '" y="' + (c[1] + 8) + '" fill="#fff" font-size="24" font-weight="700" text-anchor="' + (T.id === "busan" ? "end" : "start") + '">' + c[2] + '</text>' +
-    [[40,40],[70,90],[330,60],[360,140],[50,200],[350,250],[90,260],[320,20],[240,120],[130,150]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8" fill="#fff" opacity=".8"/>').join("");
+  {
+    const M = T.map, [x0, x1, y0, y1] = M.box, k = Math.cos((y0 + y1) / 2 * Math.PI / 180);
+    if (M.w) document.querySelector(".hero").classList.add("wide");
+    const W = M.w || 600, H = Math.round(W * (y1 - y0) / ((x1 - x0) * k));
+    const X = lon => (lon - x0) / (x1 - x0) * W, Y = lat => (y1 - lat) / (y1 - y0) * H;
+    const pts = a => a.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ");
+    let g = '<rect width="' + W + '" height="' + H + '" fill="#f3f1ea"/>';
+    (M.water || []).forEach(w => { g += '<polygon points="' + pts(w) + '" fill="#bcdcf0"/>'; });
+    (M.river || []).forEach(r => { g += '<polyline points="' + pts(r) + '" fill="none" stroke="#bcdcf0" stroke-width="' + (M.riverW || 14) + '" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    (M.waterLabels || []).forEach(l => { g += '<text x="' + X(l[1]) + '" y="' + Y(l[2]) + '" fill="#4f86b5" font-size="14" font-style="italic" text-anchor="middle">' + esc(l[0]) + '</text>'; });
+    (M.routes || []).forEach(r => { g += '<polyline points="' + pts(r) + '" fill="none" stroke="#c60c30" stroke-width="2.5" stroke-dasharray="6 5" opacity=".7"/>'; });
+    (M.area || []).forEach(a => { g += '<ellipse cx="' + X(a[1]) + '" cy="' + Y(a[2]) + '" rx="' + a[3] + '" ry="' + a[4] + '" fill="#c60c30" opacity=".08" stroke="#c60c30" stroke-opacity=".35" stroke-dasharray="4 4"/><text x="' + X(a[1]) + '" y="' + (a[5] === 'b' ? Y(a[2]) + a[4] - 8 : Y(a[2]) - a[4] + 16) + '" fill="#c60c30" font-size="13" font-weight="700" text-anchor="middle">' + esc(a[0]) + '</text>'; });
+    M.pts.forEach(q => {
+      const x = X(q.lon), y = Y(q.lat), dx = q.dx == null ? 9 : q.dx, dy = q.dy == null ? 5 : q.dy, an = dx < 0 ? "end" : (dx === 0 ? "middle" : "start");
+      let mk;
+      if (q.t === "hotel") mk = '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#c60c30" stroke="#fff" stroke-width="3"/><text x="' + x + '" y="' + (y + 4.5) + '" fill="#fff" font-size="12" font-weight="900" text-anchor="middle">住</text>';
+      else if (q.t === "air") mk = '<rect x="' + (x - 11) + '" y="' + (y - 11) + '" width="22" height="22" rx="5" fill="#003478"/><path transform="translate(' + (x - 8) + ',' + (y - 8) + ') scale(.67)" fill="#fff" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>';
+      else mk = '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#003478" stroke="#fff" stroke-width="2"/>';
+      const big = q.t === "hotel" || q.t === "air";
+      const lbl = '<text class="lb" x="' + (x + dx) + '" y="' + (y + dy) + '" font-size="' + (big ? 15 : 13.5) + '" font-weight="' + (big ? 900 : 700) + '" fill="' + (q.t === "hotel" ? "#c60c30" : "#14161c") + '" text-anchor="' + an + '" paint-order="stroke" stroke="#f3f1ea" stroke-width="4">' + esc(q.n) + '</text>' +
+        (q.d ? '<text x="' + (x + dx) + '" y="' + (y + dy + 15) + '" font-size="12" fill="#5b6270" text-anchor="' + an + '" paint-order="stroke" stroke="#f3f1ea" stroke-width="4">' + esc(q.d) + '</text>' : '');
+      g += mk + '<a href="https://map.naver.com/p/search/' + encodeURIComponent(q.kr || q.n) + '" target="_blank" rel="noopener">' + lbl + '</a>';
+    });
+    (M.edges || []).forEach(e => {
+      const [side, pos, text, sub] = e, ar = 26;
+      let x, y, path, an;
+      if (side === "n") { x = pos * W; y = 22; path = 'M' + x + ' ' + (y + 10) + 'l0 -' + ar + ''; an = "middle"; }
+      if (side === "e") { x = W - 12; y = pos * H; an = "end"; }
+      if (side === "w") { x = 12; y = pos * H; an = "start"; }
+      const arrow = side === "n" ? '⬆ ' : side === "e" ? '' : '⬅ ';
+      const tail = side === "e" ? ' ➡' : '';
+      g += '<text x="' + x + '" y="' + (side === "n" ? 20 : y) + '" font-size="13" font-weight="700" fill="#003478" text-anchor="' + an + '" paint-order="stroke" stroke="#f3f1ea" stroke-width="4">' + arrow + esc(text) + tail + '</text>' +
+        (sub ? '<text x="' + x + '" y="' + ((side === "n" ? 20 : y) + 15) + '" font-size="12" fill="#5b6270" text-anchor="' + an + '" paint-order="stroke" stroke="#f3f1ea" stroke-width="4">' + esc(sub) + '</text>' : '');
+    });
+    const svg = $("map");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = g;
+    $("mapNote").textContent = M.note;
+  }
 
   const secs = [["todo","待辦"],["plan","行程"],["transport","交通"]].concat(T.food ? [["food","美食"]] : [])
     .concat([["money","換錢"],["bookings","機票飯店"],["entry","入境"],["weather","天氣"],["packing","行李"],["sos","緊急聯絡"]]);
