@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅遊追蹤</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>旅遊追蹤</h1>
+  <div class="sync">
+    <span id="syncStatus" class="badge">本機模式</span>
+    <button id="btnSync" title="重新同步">⟳</button>
+    <button id="btnSettings" title="設定">⚙</button>
+  </div>
+</header>
+
+<nav id="tripTabs" class="trip-tabs"></nav>
+<section id="tripSummary" class="summary"></section>
+
+<nav class="section-tabs">
+  <button data-sec="itinerary" class="active">每日行程</button>
+  <button data-sec="expenses">花費記帳</button>
+  <button data-sec="packing">行李清單</button>
+  <button data-sec="bookings">訂位資訊</button>
+</nav>
+
+<main>
+  <!-- 每日行程 -->
+  <section id="sec-itinerary" class="sec active">
+    <form id="formItinerary" class="add-form">
+      <input type="date" name="date" required>
+      <input type="time" name="time">
+      <input name="place" placeholder="地點 / 活動" required>
+      <input name="note" placeholder="備註">
+      <button>新增</button>
+    </form>
+    <div id="listItinerary"></div>
+  </section>
+
+  <!-- 花費記帳 -->
+  <section id="sec-expenses" class="sec">
+    <form id="formExpenses" class="add-form">
+      <input type="date" name="date" required>
+      <input name="item" placeholder="項目" required>
+      <select name="category">
+        <option>餐飲</option><option>交通</option><option>住宿</option>
+        <option>購物</option><option>門票</option><option>其他</option>
+      </select>
+      <input type="number" name="amount" step="any" min="0" placeholder="金額" required>
+      <select name="currency"><option>KRW</option><option>TWD</option></select>
+      <input name="payer" placeholder="誰付的">
+      <button>記一筆</button>
+    </form>
+    <div class="rate">匯率：1 TWD = <input type="number" id="rate" step="any" min="0"> KRW</div>
+    <div id="expenseTotals" class="totals"></div>
+    <table class="table">
+      <thead><tr><th>日期</th><th>項目</th><th>類別</th><th class="num">金額</th><th class="num">約台幣</th><th>付款人</th><th></th></tr></thead>
+      <tbody id="listExpenses"></tbody>
+    </table>
+  </section>
+
+  <!-- 行李清單 -->
+  <section id="sec-packing" class="sec">
+    <form id="formPacking" class="add-form">
+      <input name="item" placeholder="物品" required>
+      <input name="owner" placeholder="誰的（可空白）">
+      <button>加入</button>
+    </form>
+    <div id="packingProgress" class="totals"></div>
+    <ul id="listPacking" class="checklist"></ul>
+  </section>
+
+  <!-- 訂位資訊 -->
+  <section id="sec-bookings" class="sec">
+    <form id="formBookings" class="add-form">
+      <select name="type"><option>機票</option><option>飯店</option><option>交通</option><option>餐廳</option><option>門票</option><option>其他</option></select>
+      <input name="title" placeholder="名稱（航班 / 飯店）" required>
+      <input type="datetime-local" name="when">
+      <input name="code" placeholder="確認碼 / 訂單編號">
+      <input name="note" placeholder="備註（地址、航廈…）">
+      <button>新增</button>
+    </form>
+    <div id="listBookings" class="cards"></div>
+  </section>
+</main>
+
+<dialog id="dlgSettings">
+  <form method="dialog">
+    <h2>Google 試算表同步</h2>
+    <p class="hint">照 README 的步驟部署 Apps Script，再把網址和密鑰貼在這裡。留空就只存在這台裝置。</p>
+    <label>Apps Script 網址<input id="setUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+    <label>密鑰（API_KEY）<input id="setKey"></label>
+    <menu>
+      <button value="cancel">取消</button>
+      <button id="btnSaveSettings" value="ok">儲存並同步</button>
+    </menu>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
