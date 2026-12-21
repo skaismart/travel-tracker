@@ -155,6 +155,7 @@
     });
 
     renderItinerary(t); renderExpenses(t); renderPacking(); renderBookings();
+    renderEssentials(t); renderExchange(t); renderFood(t); renderWeather(t);
   }
 
   function defaultDate(t) {
@@ -223,6 +224,138 @@
         (r.code ? '<div class="meta">確認碼 <span class="code">' + esc(r.code) + "</span></div>" : "") +
         (r.note ? '<div class="meta">' + esc(r.note) + "</div>" : "") + "</div>";
     }).join("") || '<div class="empty">還沒有訂位資料</div>';
+  }
+
+  function renderEssentials(t) {
+    var isSeoul = t.id === "seoul";
+    var checklist = [
+        { title: "護照有效期與姓名拼音", text: "確認護照有效、姓名與機票／飯店完全一致。", urgent: "出發前 2 週" },
+        { title: "入境資料申請", text: "出發前至韓國官方入境／申報網站確認是否需填寫電子入境卡（Q-Code、旅客申報等），不要只依第三方連結。", urgent: "出發前 3 天" },
+        { title: "快速通關／自動通關", text: "確認是否符合 Smart Pass 或自動通關資格；若需登記，先檔案留存，不要預設可直接通關。", urgent: "出發前確認" },
+        { title: "旅行保險與緊急聯絡", text: "保單、血型／過敏資訊、家人聯絡方式及飯店地址各人隨身保存。", urgent: "出發前 1 天" },
+        { title: "信用卡與現金備份", text: "通知銀行出國、多張卡分開保管；實際現金依消費習慣帶，但保留小額 KRW。", urgent: "出發前" }
+    ];
+    $("#entryChecklist").innerHTML = checklist.map(function (x) {
+        return '<article class="info-card"><span class="tag">' + esc(x.urgent) + "</span><h3>" + esc(x.title) +
+          "</h3><p>" + esc(x.text) + "</p></article>";
+    }).join("");
+
+    var transport = isSeoul ? [
+        { title: "金浦機場 → 市區", text: "機場鐵道 AREX、機場巴士或計程車；若要住龍山，確認列車／公車是否經過目的地站。", label: "機場交通" },
+        { title: "仁川機場 → 首爾", text: "AREX 一般列車較便宜直達首爾站；直達列車較快。機場巴士依飯店附近站牌選擇。", label: "機場交通" },
+        { title: "市區交通卡", text: "建議全員準備實體 T-money；部分便利商店可補卡，地鐵與公車可共用。", label: "交通卡" },
+        { title: "龍山 ↔ 西面／明洞", text: "依 Airbnb／飯店最接近站點規劃；地鐵換乘前先查即時出口與步行距離。", label: "市區移動" }
+    ] : [
+        { title: "金海機場 → 西面", text: "可搭輕軟鐵／地鐵；若有行李，機場巴士或計程車可能更省力。", label: "機場交通" },
+        { title: "釜山市區交通卡", text: "使用 T-money；地鐵、一般巴士可以共用，不同優惠與退卡規則需現場確認。", label: "交通卡" },
+        { title: "西面中心區", text: "西面地鐵站出口密集；先記住飯店所在出口或最近出口再出站。", label: "住宿移動" },
+        { title: "海雲台／廣安里", text: "地鐵＋步行較省錢；晚間或多人可比算計程車與公車時間。", label: "市區移動" }
+    ];
+    $("#transportGuide").innerHTML = transport.map(function (x) {
+        return '<article class="card"><div class="type">' + esc(x.label) + "</div><div class=\"title\">" +
+          esc(x.title) + "</div><div class=\"meta\">" + esc(x.text) + "</div></article>";
+    }).join("");
+  }
+
+  function renderExchange(t) {
+    $("#calcRate").value = t.rate || 45;
+    var twdInput = $("#calcTwd");
+    var rateInput = $("#calcRate");
+    function calculate() {
+        var twd = Math.max(0, parseFloat(twdInput.value) || 0);
+        var rate = Math.max(0, parseFloat(rateInput.value) || 0);
+        $("#calcResult").innerHTML =
+          '<b>約 ₩' + fmt(twd * rate) + "</b>" +
+          "<span>以 1 TWD = " + rate + " KRW 試算；實際依櫃位即時匯率及手續費而定。</span>";
+    }
+    twdInput.oninput = calculate;
+    rateInput.oninput = calculate;
+    calculate();
+
+    var advice = t.id === "seoul" ? [
+        "建議原則：信用卡為主，韓元現金為補充；不要把所有現金放在同一處。",
+        "機場只換少量（約 NT$ 1,500–3,000 等值），使用交通卡、餐飲與緊急計程車。",
+        "其他現金分批在市區銀行或大型換匯櫃位比；以即時匯率、手續費合併比較。",
+        "多人行程可分開攜帶：每人至少帶一張可刷卡、另一張備用卡，並記下緊急解卡方式。",
+        "若行程 7 天、多人且多餐飲／購物，實際預算應依你們的飯店、門票與購物安排另列。"
+    ] : [
+        "建議原則：信用卡為主，韓元現金為補充；西面便利商店與交通仍建議保留小額現金。",
+        "機場只換少量（約 NT$ 1,500–3,000 等值），主要預算交給市區換匯、信用卡或提款。",
+        "烤肉、豬肉湯飯、海鮮與咖啡店可分別設定每日餐飲上限。",
+        "行李、購物與交通以外，再預留每人約 10% 緊急預算。",
+        "多人行程可由一人記帳、付款人分攔，定期匯整花費。"
+    ];
+    $("#cashAdvice").innerHTML = advice.map(function (x) {
+        return '<div class="advice-item"><span>✓</span><p>' + esc(x) + "</p></div>";
+    }).join("");
+  }
+
+  function renderFood(t) {
+    var seoul = t.id === "seoul";
+    $("#foodTitle").text = seoul ? "首爾美食推薦" : "西面美食推薦";
+    $("#foodTitle").textContent = seoul ? "首爾美食推薦" : "西面美食推薦";
+    $("#foodHint").textContent = seoul ?
+        "龍山／市區為主的參考清單；營業日、預約與最後點餐請出發前重新確認。" :
+        "西面地區為主，適合烤肉、豬肉湯飯與夜市／商圈散策。";
+
+    var busan = [
+        { name: "西面豬肉湯飯", type: "必吃", text: "選位於西面地鐵站附近、營業時間與Google Maps評價一致的店。先確認是否現場排隊、可否多人入座。", area: "西面" },
+        { name: "西面韓式烤肉", type: "烤肉", text: "優先找炭烤／現場代烤、明確公價與人均費用的店；兩人份以上可比較套餐。", area: "西面" },
+        { name: "南浦洞 BIFF 街小吃", type: "小吃", text: "魚糕、糖餅、辣炒年糕、章魚等適合散步試吃；國際市場也可搭配午餐。", area: "南浦洞" },
+        { name: "札嘎其市場海鮮", type: "海鮮", text: "選擁有明確價目／重量的攤位，先問每份價格與清潔費；海鮮是否料理也要先確認。", area: "札嘎其" },
+        { name: "甘川文化村咖啡／茶點", text: "", type: "下午茶", area: "甘川洞" }
+    ];
+    var seo = [
+        { name: "龍山／明洞烤肉", type: "烤肉", text: "飯店附近先找熟客評價，確認是否需要預約、是否另收服務費及煙火通風。", area: "龍山／明洞" },
+        { name: "豬肉湯飯／雪濃湯", type: "韓式定食", text: "選營業中且價格透明的店；首爾多為單人用餐友善，也適合大人隨到隨吃。", area: "市區" },
+        { name: "廣藏市場小吃", type: "傳統市場", text: "生拌腸、紫菜飯捲、韓式煎餅可分食；注意衛生與座位排隊。", area: "鐘路" },
+        { name: "弘大／梨泰院美食街", type: "夜間", text: "適合晚餐、甜點與夜間散步；選地鐵末班前或預留回程交通。", area: "弘大／梨泰院" }
+    ];
+    var list = seoul ? seo : busan;
+    $("#foodList").innerHTML = list.map(function (x) {
+        return '<article class="card"><div class="type">' + esc(x.type) + " · " + esc(x.area) +
+          "</div><div class=\"title\">" + esc(x.name) + "</div>" +
+          (x.text ? '<div class="meta">' + esc(x.text) + "</div>" : "") +
+          '<a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' +
+          encodeURIComponent((seoul ? "首爾 " : "釜山 西面 ") + x.name) + '">在 Google 地圖查看</a></article>';
+    }).join("");
+  }
+
+  function weatherCode(code) {
+    if (code === 0) return "晴朗";
+    if (code >= 1 && code <= 3) return "多雲";
+    if (code >= 45 && code <= 48) return "霧";
+    if (code >= 51 && code <= 67) return "雨";
+    if (code >= 71 && code <= 77) return "雪";
+    if (code >= 80 && code <= 82) return "陣雨";
+    if (code >= 95) return "雷雨";
+    return "天氣變化";
+  }
+
+  function renderWeather(t) {
+    var isSeoul = t.id === "seoul";
+    var lat = isSeoul ? 37.5665 : 35.1796;
+    var lon = isSeoul ? 126.9780 : 129.0756;
+    $("#weatherGrid").innerHTML = '<div class="empty">選擇「更新即時預報」載入釜山／首爾天氣。</div>';
+    $("#btnWeather").onclick = function () {
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+          "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7";
+        $("#weatherGrid").innerHTML = '<div class="empty">載入預報中…</div>';
+        fetch(url).then(function (r) { if (!r.ok) throw new Error("weather"); return r.json(); })
+          .then(function (d) {
+            var daily = d.daily;
+            $("#weatherGrid").innerHTML = daily.time.map(function (date, i) {
+              return '<article class="weather-card"><b>' + date.slice(5).replace("-", "/") + "</b><span>" +
+                weatherCode(daily.weather_code[i]) + "</span><strong>" + Math.round(daily.temperature_2m_min[i]) +
+                "° / " + Math.round(daily.temperature_2m_max[i]) + "°C</strong><small>降雨率 " +
+                (daily.precipitation_probability_max[i] || 0) + "%</small></article>";
+            }).join("");
+            var now = new Date();
+            $("#weatherUpdated").textContent = "更新：" + now.toLocaleString("zh-TW");
+          }).catch(function () {
+            $("#weatherGrid").innerHTML = '<div class="empty">無法取得即時預報；請直接查看中央氣象／韓國氣象廳。</div>';
+          });
+    };
   }
 
   // ---------- 事件 ----------

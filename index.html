@@ -24,6 +24,10 @@
   <button data-sec="expenses">花費記帳</button>
   <button data-sec="packing">行李清單</button>
   <button data-sec="bookings">訂位資訊</button>
+  <button data-sec="essentials">入境與交通</button>
+  <button data-sec="exchange">匯率與現金</button>
+  <button data-sec="food">美食推薦</button>
+  <button data-sec="weather">天氣預報</button>
 </nav>
 
 <main>
@@ -83,6 +87,48 @@
       <button>新增</button>
     </form>
     <div id="listBookings" class="cards"></div>
+  </section>
+
+  <!-- 入境與交通 -->
+  <section id="sec-essentials" class="sec">
+    <div id="entryChecklist" class="info-grid"></div>
+    <div class="section-heading"><h2>機場與市區交通</h2></div>
+    <div id="transportGuide" class="cards"></div>
+  </section>
+
+  <!-- 匯率與現金 -->
+  <section id="sec-exchange" class="sec">
+    <div class="exchange-grid">
+      <article class="tool-card">
+        <h2>匯率試算</h2>
+        <label>台幣 TWD <input id="calcTwd" type="number" min="0" value="10000"></label>
+        <label>機場／當地匯率：1 TWD = <input id="calcRate" type="number" min="0" step="0.01" value="45"> KRW</label>
+        <div id="calcResult" class="big-result"></div>
+        <p class="hint">機場換匯通常有明顯價差；請先比較信用卡、韓元現金與機場櫃位的實際匯率及手續費。</p>
+      </article>
+      <article class="tool-card">
+        <h2>建議帶多少錢</h2>
+        <div id="cashAdvice" class="advice-list"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 美食推薦 -->
+  <section id="sec-food" class="sec">
+    <div class="section-heading">
+      <h2 id="foodTitle">美食推薦</h2>
+      <p id="foodHint" class="hint"></p>
+    </div>
+    <div id="foodList" class="cards"></div>
+  </section>
+
+  <!-- 天氣預報 -->
+  <section id="sec-weather" class="sec">
+    <div class="weather-toolbar">
+      <button id="btnWeather">更新即時預報</button>
+      <span id="weatherUpdated" class="hint"></span>
+    </div>
+    <div id="weatherGrid" class="weather-grid"></div>
   </section>
 </main>
 
