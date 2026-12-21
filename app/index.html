@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旅行手帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4ecdf;--card:#fffaf1;--ink:#4a3a2c;--mute:#8a7766;--line:#4a3a2c;--soft:#e8dccb;
+--pink:#fde2e4;--pinkd:#e26d7d;--yel:#fdf0c2;--yeld:#c99a1b;--blue:#dcecf6;--blued:#3f7fb0;--green:#dff3e3;--greend:#3c9a5a;--lav:#ece4f7;--lavd:#7b5fb0;--peach:#ffe6d2;--peachd:#d9773a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "LXGW WenKai TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+background-image:linear-gradient(rgba(74,58,44,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(74,58,44,.05) 1px,transparent 1px);background-size:22px 22px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blued);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+.box{background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:3px 3px 0 var(--soft)}
+.dash{border:2px dashed #c8b49c;border-radius:16px}
+h1{font-size:23px;line-height:1.2;margin:0}
+h2{font-size:19px;margin:0}
+.mute{color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;background:var(--card);white-space:nowrap}
+.btn{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:8px 14px;min-height:44px;box-shadow:2px 2px 0 var(--soft);font-weight:700}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--soft)}
+.btn.g{background:var(--green)}.btn.p{background:var(--pink)}.btn.y{background:var(--yel)}.btn.b{background:var(--blue)}
+.sm{min-height:34px;padding:4px 12px;font-size:14px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+header.top{padding:16px 2px 10px;position:sticky;top:0;z-index:5;background:var(--paper)}
+.tl{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.syncbar{display:flex;align-items:center;gap:8px;margin-top:10px;padding:6px 10px;flex-wrap:wrap}
+.syncbar .st{flex:1;font-size:14px}
+.st.ok::before{content:"✅ "}.st.bad::before{content:"⚠️ "}.st.busy::before{content:"⏳ "}
+
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--line);z-index:9}
+nav.tabs button{border:2px solid transparent;border-radius:14px;background:none;padding:6px 2px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+nav.tabs button i{font-style:normal;font-size:21px;line-height:1}
+nav.tabs button.on{background:var(--yel);border-color:var(--line)}
+.pane{display:none}.pane.on{display:block}
+section.blk{margin:14px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="tl">
+    <div><h1 id="tTitle">旅行手帳</h1><div class="mute" id="tSub" style="font-size:14px"></div></div>
+    <button class="btn p sm" id="btnMe" type="button">🙋 我是…</button>
+  </div>
+  <div class="syncbar dash"><span class="st busy" id="st">連線中</span><span class="chip" id="cd"></span><button class="btn b sm" id="btnPull" type="button">🔄 拉取最新</button></div>
+</header>
+
+<style>
+.wx{padding:14px}
+.wxh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:4px 10px;font-size:14px;min-height:32px}
+.seg button.on{background:var(--blue);font-weight:700}
+.now{display:flex;gap:12px;align-items:center;background:var(--blue);border-radius:16px;padding:10px 14px;margin:10px 0}
+.now .ic{font-size:36px}
+.now b{font-size:22px}
+.days7{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
+.d7{background:#fbf3e4;border:1.5px solid #d9c7ad;border-radius:12px;text-align:center;padding:6px 2px;font-size:12.5px}
+.d7 .ic{font-size:20px}
+.d7.trip{background:var(--yel);border-color:var(--yeld)}
+.tip{margin-top:10px;padding:8px 12px;font-size:13.5px;background:#fff6ec}
+.daychips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.daychips button{flex:none;scroll-snap-align:start;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:6px 12px;text-align:left;font-size:12.5px;line-height:1.25;min-width:84px}
+.daychips button b{display:block;font-size:15px}
+.daychips button.on{background:var(--yel);box-shadow:2px 2px 0 var(--soft)}
+.daychips button.today{border-color:var(--pinkd)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 2px 10px}
+.dhead h2 button{border:0;background:none;padding:0;font-weight:700;text-align:left}
+.dhead h2 button::after{content:" ✎";font-size:14px;color:var(--mute)}
+.tline{position:relative;padding-left:18px}
+.tline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;border-left:2px dashed #c8b49c}
+.ev{position:relative;display:block;width:100%;text-align:left;margin:0 0 10px;padding:10px 12px 10px 12px}
+.ev::before{content:"";position:absolute;left:-17px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.ev.next{background:#fff0f2;border-color:var(--pinkd)}
+.ev.next::before{background:var(--pinkd)}
+.ev .r1{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:2px}
+.time{font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;background:#fff;font-variant-numeric:tabular-nums}
+.ev .t{font-weight:700;font-size:16.5px;display:block}
+.ev .n{font-size:14px;color:var(--mute);display:block;margin-top:2px}
+.ev .by{font-size:11.5px;color:#b3a08c;display:block;margin-top:4px}
+.nextlbl{font-size:12px;color:var(--pinkd);font-weight:700}
+.empty{padding:16px;text-align:center;color:var(--mute)}
+</style>
+<main>
+<div class="pane on" id="p-plan">
+  <section class="blk box wx">
+    <div class="wxh"><b>🌤️ 天氣</b><div class="seg" id="wxSeg"></div></div>
+    <div id="wxBody"><div class="empty">讀取天氣中…</div></div>
+  </section>
+  <div class="daychips" id="dayChips" role="tablist"></div>
+  <div class="dhead"><h2 id="dayTitle"></h2><button class="btn g sm" type="button" data-add="plan">＋ 新增</button></div>
+  <div class="tline" id="planList"></div>
+</div>
+
+<style>
+.sum{padding:16px}
+.sum .big{font-size:32px;font-weight:700;line-height:1.1;margin:4px 0}
+.rate{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:8px;flex-wrap:wrap}
+.rate input{width:90px;border:1.5px solid var(--line);border-radius:10px;padding:4px 8px;background:#fff;min-height:36px;font-size:16px}
+.ledgers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed #d9c7ad}
+.lg{border:2px solid var(--line);border-radius:14px;padding:8px 10px;text-align:left;background:var(--pink)}
+.lg:nth-child(3n+2){background:var(--yel)}.lg:nth-child(3n){background:var(--blue)}
+.lg.on{outline:3px solid var(--ink);outline-offset:1px}
+.lg b{display:block;font-size:17px}
+.lg small{color:var(--mute)}
+.exday{margin:14px 2px 6px;font-weight:700}
+.ex{display:flex;width:100%;text-align:left;gap:10px;align-items:center;padding:10px 12px;margin-bottom:8px}
+.ex .e{font-size:22px}
+.ex .m{flex:1}
+.ex .m small{display:block;color:var(--mute);font-size:12.5px}
+.ex .a{text-align:right;font-weight:700;white-space:nowrap}
+.ex .a small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+</style>
+<div class="pane" id="p-money">
+  <section class="blk box sum">
+    <div class="mute" id="sumLbl">全部花費</div>
+    <div class="big" id="sumTwd">NT$ 0</div>
+    <div class="mute" id="sumKrw"></div>
+    <div class="rate">💱 1 KRW = <input id="rateIn" type="number" step="0.0001" inputmode="decimal"> TWD <button class="btn sm" type="button" id="rateSave">更新</button></div>
+    <div class="ledgers" id="ledgers"></div>
+  </section>
+  <div class="dhead"><h2>帳目</h2><button class="btn g sm" type="button" data-add="expense">＋ 記一筆</button></div>
+  <div id="exList"></div>
+</div>
+
+<style>
+.qadd{display:flex;gap:6px;margin:8px 0 10px}
+.qadd input,.qadd select{flex:1;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;min-height:44px;font-size:16px}
+.qadd select{flex:0 0 auto;max-width:42%}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1.5px dashed #d9c7ad}
+.chk li:last-child{border-bottom:0}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--greend);flex:none}
+.chk .x{flex:1}
+.chk .x small{display:block;color:var(--mute);font-size:13px}
+.chk li.done .x>span{text-decoration:line-through;color:var(--mute)}
+.chk .ed{border:0;background:none;color:var(--mute);font-size:16px;padding:0 4px;min-height:28px}
+.grp{margin:12px 0 4px 4px;font-weight:700}
+.prog{height:12px;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:#fff;margin:6px 0 2px}
+.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+.food{display:block;width:100%;text-align:left;padding:12px;margin-bottom:10px}
+.food .kr{color:var(--mute);font-size:13px}
+.food a{font-size:13.5px;color:var(--blued)}
+</style>
+<div class="pane" id="p-list">
+  <div class="seg" id="listSeg" style="margin:4px 0 8px"><button data-l="todo" class="on" type="button">✅ 待辦</button><button data-l="packing" type="button">🧳 行李</button><button data-l="food" type="button">🍜 想吃</button></div>
+  <div id="listBody"></div>
+</div>
+
+<style>
+.info{padding:14px;margin:12px 0}
+.info h3{margin:0 0 8px;font-size:17px}
+.bk{display:flex;width:100%;text-align:left;gap:10px;padding:10px 0;border:0;border-bottom:1.5px dashed #d9c7ad;background:none}
+.bk:last-of-type{border-bottom:0}
+.bk .w{flex:0 0 78px;font-weight:700;color:var(--blued);font-size:14px;line-height:1.3}
+.bk .w small{display:block;color:var(--mute);font-weight:400}
+.bk span small{display:block;color:var(--mute);font-size:13.5px}
+.map{border-radius:14px;overflow:auto;border:1.5px solid #d9c7ad}
+.map svg{display:block;width:100%;min-width:480px;height:auto}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;font-size:14.5px}
+.kv b{color:var(--blued)}
+.verd{display:grid;gap:8px}
+.verd div{border-radius:12px;padding:8px 12px;font-size:14.5px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.calc input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;min-height:40px;font-size:16px;background:#fff}
+.out{font-size:22px;font-weight:700;margin-top:8px}
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sos a,.sos div{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;text-decoration:none;color:inherit}
+.sos b{display:block;font-size:17px}
+.sos small{color:var(--mute);font-size:12px}
+</style>
+<div class="pane" id="p-info">
+  <section class="box info"><h3>🗺️ 地圖</h3><div class="map" id="map"></div><div class="mute" style="font-size:12.5px;margin-top:4px">位置示意，點地名開 Naver Map。</div></section>
+  <section class="box info"><h3>✈️ 機票・飯店・接送</h3><div id="bkList"></div><button class="btn g sm" type="button" data-add="booking" style="margin-top:8px">＋ 新增</button></section>
+  <section class="box info"><h3>🚇 交通</h3><div id="trBody"></div></section>
+  <section class="box info"><h3>🛂 入境韓國</h3><div class="verd">
+    <div style="background:var(--green)"><b>K-ETA：不用申請</b>　台灣旅客免申請延長到 2027/12/31。</div>
+    <div style="background:var(--pink)"><b>電子入境卡：每人都要填</b>　<span id="eaWhen"></span>上 e-arrivalcard.go.kr 填（免費，小心收費代填網站）。一人可幫 9 人填。</div>
+    <div style="background:var(--blue)"><b>SeS 自動通關：17 歲以上可辦</b>　第一次走人工，之後入境走自動通道。</div>
+    <div style="background:var(--yel)"><b>回台灣</b>　10 歲以上、120 公分以上，晶片護照直接走自動通關。</div>
+  </div></section>
+  <section class="box info"><h3>💱 換錢試算</h3>
+    <div class="calc"><label>台幣<input id="cTwd" type="number" inputmode="decimal" value="10000"></label><label>1 台幣 = 韓元<input id="cRate" type="number" step="0.1" inputmode="decimal" value="37.1"></label></div>
+    <div class="out" id="cOut"></div>
+    <div class="mute" style="font-size:13px">台銀現鈔約 37.1（2026/12/21），市場中間價約 40。機場匯率看現場看板改上面的數字。刷卡選「韓元」付款。</div>
+  </section>
+  <section class="box info"><h3>🆘 緊急聯絡</h3><div class="sos" id="sos"></div></section>
+</div>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-p="plan" class="on"><i>🗓️</i>每日行程</button>
+  <button type="button" data-p="money"><i>💰</i>旅遊記帳</button>
+  <button type="button" data-p="list"><i>✅</i>行前清單</button>
+  <button type="button" data-p="info"><i>📌</i>資訊</button>
+</nav>
+</div>
+
+<style>
+dialog{border:2px solid var(--line);border-radius:22px;padding:0;width:min(480px,94vw);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--soft)}
+dialog::backdrop{background:rgba(60,45,30,.45)}
+dialog form{padding:16px 18px}
+dialog h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+dialog label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+dialog input,dialog select,dialog textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;min-height:44px;font-size:16px}
+dialog textarea{min-height:76px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills label{margin:0;display:inline-flex}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.pills span{border:1.5px solid var(--line);border-radius:99px;padding:4px 10px;font-size:14px;color:var(--ink);background:#fff;cursor:pointer}
+.pills input:checked+span{background:var(--yel);font-weight:700}
+.pills input:focus-visible+span{outline:2px solid var(--blued)}
+dialog menu{display:flex;gap:8px;padding:0;margin:16px 0 0}
+dialog menu .sp{flex:1}
+.x{border:0;background:none;font-size:20px;min-height:32px}
+</style>
+<dialog id="dlg"><form method="dialog" id="dlgForm">
+  <h3><span id="dlgT"></span><button class="x" value="cancel" formnovalidate aria-label="關閉">✕</button></h3>
+  <div id="dlgF"></div>
+  <menu><button class="btn p sm" type="button" id="dlgDel">🗑 刪除</button><span class="sp"></span><button class="btn sm" value="cancel" formnovalidate>取消</button><button class="btn g sm" value="ok">💾 儲存</button></menu>
+</form></dialog>
+
+<script>window.TRIP_PARAM = <?!= JSON.stringify(trip) ?>;</script>
+<script>
+const TRIPS = {
+ busan: {
+  id:"busan", title:"釜山・慶州 4天3夜手帳", start:"2027-01-14", end:"2027-01-17", stay:"SOTA SUITE 釜山（西面）",
+  wx:[["釜山",35.1578,129.06,"🌊"],["慶州",35.8562,129.2247,"🏯"]], avg:"1 月平均：釜山 0–8°C、慶州 -5–6°C，海邊風大，發熱衣＋羽絨＋手套。",
+  people:["Joy","Gemma"],
+  transport:[["金海機場 ↔ 西面","計程車約 30 分鐘最省事；輕軌轉地鐵約 30 分、₩2,100，行李多不推薦。"],["西面 → 慶州","地鐵 1 號線到老圃（約 30 分），老圃巴士站 2F 買高速巴士票，約 50 分鐘。"],["市區","地鐵 10 公里內 ₩1,600，刷 T-money / WOWPASS。叫車用 Kakao T。"],["App","Naver Map 找路、Kakao T 叫車、Papago 翻譯。"]],
+  sos:[["報警","112",""],["救護車・火警","119",""],["觀光熱線（中文）","1330",""],["代表部釜山辦事處 急難","010-4537-7961","只限急難"],["外交部急難救助","+886-800-085-095","24 小時"]],
+  map:{box:[128.915,129.245,35.075,35.300],
+   water:[[[128.915,35.075],[128.915,35.10],[128.96,35.09],[129.0,35.085],[129.025,35.093],[129.045,35.105],[129.07,35.12],[129.10,35.135],[129.12,35.150],[129.14,35.156],[129.165,35.157],[129.19,35.158],[129.205,35.17],[129.222,35.186],[129.225,35.21],[129.232,35.245],[129.24,35.30],[129.245,35.30],[129.245,35.075]]],
+   river:[[[128.93,35.30],[128.955,35.22],[128.965,35.18],[128.96,35.14],[128.955,35.10]]],
+   labels:[["洛東江",128.968,35.205],["海",129.17,35.10]],area:[["西面・市中心",129.06,35.157,62,40]],
+   route:[[128.9382,35.1796],[129.0,35.17],[129.06,35.157]],
+   edges:[["n",0.55,"慶州（往北約 1.5 小時）","Day 2"]],
+   pts:[{n:"金海機場",kr:"김해국제공항",t:"air",lon:128.9382,lat:35.1796,dx:0,dy:-18},{n:"SOTA SUITE",kr:"서면역",t:"hotel",lon:129.06,lat:35.1578,dx:15,dy:5,d:"Day 1 醫美、湯飯"},{n:"釜山站",kr:"부산역",lon:129.0422,lat:35.1152,dx:10,dy:4},{n:"南浦洞",kr:"남포동",lon:129.03,lat:35.0966,dx:10,dy:14,d:"Day 4"},{n:"廣安里",kr:"광안리해수욕장",lon:129.1187,lat:35.1532,dx:6,dy:22,d:"Day 3 夜景"},{n:"海雲台",kr:"해운대해수욕장",lon:129.1604,lat:35.1587,dx:-6,dy:-12,d:"Day 3"},{n:"青沙浦",kr:"청사포",lon:129.1915,lat:35.1605,dx:4,dy:22,d:"Day 3"},{n:"老圃（往慶州）",kr:"노포역",lon:129.0925,lat:35.2840,dx:-10,dy:4}]}
+ },
+ seoul: {
+  id:"seoul", title:"首爾 7 天家庭手帳", start:"2027-01-29", end:"2027-02-04", stay:"首爾龍山美爵大使公寓",
+  wx:[["首爾",37.5299,126.9648,"🏙️"],["華川",38.106,127.708,"🎣"],["滑雪場",37.648,127.682,"⛷️"]], avg:"1 月平均：首爾 -6–2°C，江原道山區會到 -10°C 以下。洋蔥式穿法，防滑防水靴。",
+  people:["Joy","家人"],
+  transport:[["金浦 → 飯店","已預約接機車，約 30–45 分鐘。"],["飯店 → 仁川 T1","已預約送機車，約 60–70 分鐘。"],["市區","四個人用 Kakao T / Uber 叫車常比地鐵方便；尖峰叫不到車改搭地鐵（T-money 只能用現金儲值）。"],["一日遊","華川、滑雪、DMZ 都在明洞集合，龍山搭地鐵約 15 分鐘。"],["App","Naver Map / Kakao Map 導航（Google 地圖在韓國不完整）、Papago 翻譯。"]],
+  sos:[["報警","112",""],["救護車・火警","119",""],["觀光熱線（中文）","1330",""],["代表部（首爾）急難","010-9080-2761","只限急難"],["飯店","+82-2-2223-7000","美爵大使公寓"],["外交部急難救助","+886-800-085-095","24 小時"]],
+  map:{box:[126.900,127.112,37.500,37.594],
+   river:[[[126.900,37.552],[126.92,37.540],[126.945,37.525],[126.97,37.515],[127.0,37.512],[127.025,37.522],[127.05,37.532],[127.075,37.530],[127.095,37.522],[127.112,37.518]]],
+   labels:[["漢江",127.045,37.517]],area:[["市中心",126.992,37.571,92,46,"b"]],
+   edges:[["w",0.30,"金浦機場","1/29 抵達"],["w",0.86,"仁川機場","2/4 回程"],["n",0.55,"DMZ（北）","Day 6"],["e",0.18,"華川・滑雪（東北）","Day 2、4"]],
+   pts:[{n:"飯店（龍山）",kr:"서울드래곤시티",t:"hotel",lon:126.9648,lat:37.5299,dx:0,dy:26},{n:"明洞",kr:"명동",lon:126.9827,lat:37.5636,dx:-10,dy:4,d:"集合點"},{n:"景福宮",kr:"경복궁",lon:126.977,lat:37.5796,dx:-10,dy:4,d:"Day 3"},{n:"北村",kr:"북촌한옥마을",lon:126.9845,lat:37.578,dx:10,dy:-6,d:"Day 3"},{n:"廣藏市場",kr:"광장시장",lon:126.9996,lat:37.570,dx:0,dy:20,d:"Day 3"},{n:"東大門",kr:"동대문디자인플라자",lon:127.0092,lat:37.5665,dx:10,dy:-8,d:"Day 7"},{n:"弘大",kr:"홍대입구역",lon:126.924,lat:37.5575,dx:-10,dy:4,d:"Day 6"},{n:"汝矣島",kr:"더현대 서울",lon:126.9284,lat:37.5259,dx:-10,dy:18},{n:"聖水洞",kr:"성수동",lon:127.056,lat:37.5445,dx:10,dy:4,d:"Day 5"},{n:"樂天世界",kr:"롯데월드",lon:127.0982,lat:37.5111,dx:-10,dy:-10,d:"Day 5"}]}
+ }
+};
+</script>
+<script>
+{
+const TRIP_ID = (window.TRIP_PARAM || new URLSearchParams(location.search).get("t") || "seoul").toLowerCase();
+const T = TRIPS[TRIP_ID] || TRIPS.seoul;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.round(n).toLocaleString("zh-TW");
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const WK = ["日","一","二","三","四","五","六"];
+const D = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const md = s => { const d = D(s); return (d.getMonth()+1) + "/" + d.getDate(); };
+const wk = s => "週" + WK[D(s).getDay()];
+const dates = (() => { const o = [], d = D(T.start), e = D(T.end); while (d <= e) { o.push(ymd(d)); d.setDate(d.getDate()+1); } return o; })();
+const isT = v => v === true || v === "TRUE" || v === "true";
+const CATS = { 交通:["🚇","var(--blue)"], 美食:["🍜","var(--peach)"], 景點:["📸","var(--green)"], 活動:["⛷️","var(--lav)"], 購物:["🛍️","var(--pink)"], 住宿:["🏨","var(--yel)"], 醫美:["✨","var(--pink)"], 其他:["📌","#eee"] };
+const ECATS = { 餐飲:"🍜", 交通:"🚇", 住宿:"🏨", 購物:"🛍️", 門票:"🎟️", 醫美:"✨", 其他:"📌" };
+const ago = s => { if (!s) return ""; const m = Math.round((Date.now() - new Date(s)) / 6e4); return m < 1 ? "剛剛" : m < 60 ? m + " 分鐘前" : m < 1440 ? Math.round(m/60) + " 小時前" : Math.round(m/1440) + " 天前"; };
+
+document.title = T.title;
+$("tTitle").textContent = T.title;
+$("tSub").textContent = md(T.start) + "（" + wk(T.start) + "）– " + md(T.end) + "（" + wk(T.end) + "）・" + T.stay;
+{ const t = new Date(); t.setHours(0,0,0,0); const l = Math.round((D(T.start) - t) / 864e5); $("cd").textContent = l > 0 ? "⏳ 還有 " + l + " 天" : (t <= D(T.end) ? "✈️ 旅行中" : "🏠 已結束"); }
+
+// ---------- 後端 ----------
+const hasGAS = typeof google !== "undefined" && google.script && google.script.run;
+function call(fn, arg) {
+  if (hasGAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e))[fn](arg));
+  if (window.MOCK) return window.MOCK(fn, arg);
+  return Promise.reject(new Error("離線"));
+}
+let items = ls.get("tt3." + T.id, []);
+let ME = ls.get("tt3.me", "");
+const st = (t, c) => { $("st").textContent = t; $("st").className = "st " + (c || ""); };
+const timeNow = () => { const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+async function pull(quiet) {
+  if (!quiet) st("同步中…", "busy");
+  try {
+    const got = await call("apiList", T.id);
+    if (JSON.stringify(got) !== JSON.stringify(items)) { items = got; ls.set("tt3." + T.id, items); render(); }
+    st("已同步 " + timeNow(), "ok");
+  } catch (e) { st(items.length ? "離線中，顯示上次的資料" : "連不上試算表", "bad"); }
+}
+async function save(it) {
+  it.by = ME || "旅伴"; it.updated = new Date().toISOString();
+  const i = items.findIndex(x => x.id === it.id); if (i >= 0) items[i] = it; else items.push(it);
+  ls.set("tt3." + T.id, items); render(); st("儲存中…", "busy");
+  try { await call("apiUpsert", it); st("已同步 " + timeNow(), "ok"); } catch (e) { st("沒存到，按拉取最新再試", "bad"); }
+}
+async function remove(id) {
+  items = items.filter(x => x.id !== id); ls.set("tt3." + T.id, items); render(); st("儲存中…", "busy");
+  try { await call("apiDelete", id); st("已同步 " + timeNow(), "ok"); } catch (e) { st("沒刪到，按拉取最新再試", "bad"); }
+}
+const nid = () => T.id[0] + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const of = k => items.filter(x => x.kind === k).sort((a, b) => (parseFloat(a.sort)||0) - (parseFloat(b.sort)||0));
+const setting = (k, d) => { const s = items.find(x => x.kind === "setting" && x.tag === k); return s ? s.note : d; };
+const people = () => setting("people", T.people.join(",")).split(/[,，]/).map(s => s.trim()).filter(Boolean);
+const blank = kind => ({ id: nid(), trip: T.id, kind, date:"", time:"", cat:"", tag:"", sub:"", title:"", kr:"", note:"", meta:"", amount:"", currency:"", done:"", sort: String(Date.now() / 1e6) });
+
+// ---------- 分頁 ----------
+let PANE = ls.get("tt3.pane", "plan");
+function showPane(p) { PANE = p; ls.set("tt3.pane", p); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p)); document.querySelectorAll(".pane").forEach(x => x.classList.toggle("on", x.id === "p-" + p)); window.scrollTo(0, 0); }
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showPane(b.dataset.p); });
+
+// ---------- 天氣（Open-Meteo） ----------
+const WMO = c => c === 0 ? ["☀️","晴朗"] : c <= 2 ? ["🌤️","晴時多雲"] : c === 3 ? ["☁️","陰天"] : c <= 48 ? ["🌫️","霧"] : c <= 57 ? ["🌦️","毛毛雨"] : c <= 67 ? ["🌧️","下雨"] : c <= 77 ? ["❄️","下雪"] : c <= 82 ? ["🌧️","陣雨"] : c <= 86 ? ["🌨️","陣雪"] : ["⛈️","雷雨"];
+let WXI = 0;
+$("wxSeg").innerHTML = T.wx.map((w, i) => '<button type="button" data-i="' + i + '"' + (i === 0 ? ' class="on"' : '') + '>' + w[3] + " " + w[0] + "</button>").join("");
+$("wxSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; WXI = +b.dataset.i; $("wxSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); loadWx(); });
+async function loadWx() {
+  const w = T.wx[WXI];
+  try {
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + w[1] + "&longitude=" + w[2] + "&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=16";
+    const j = await (await fetch(u)).json(), c = j.current, dd = j.daily, i0 = WMO(c.weather_code);
+    const inTrip = dd.time.filter(t => t >= T.start && t <= T.end);
+    const show = (inTrip.length ? dd.time.map((t, i) => i).filter(i => dd.time[i] >= T.start && dd.time[i] <= T.end) : [0,1,2,3,4,5,6]);
+    $("wxBody").innerHTML = '<div class="now"><span class="ic">' + i0[0] + '</span><div><small class="mute">' + esc(w[0]) + " 現在</small><br><b>" + Math.round(c.temperature_2m) + "°C・" + i0[1] + '</b><br><small class="mute">體感 ' + Math.round(c.apparent_temperature) + "°C ｜ 今天 " + Math.round(dd.temperature_2m_min[0]) + "–" + Math.round(dd.temperature_2m_max[0]) + "°C</small></div></div>" +
+      '<div class="days7">' + show.map(i => { const k = WMO(dd.weather_code[i]), t = dd.time[i]; return '<div class="d7' + (t >= T.start && t <= T.end ? " trip" : "") + '">' + md(t) + '<div class="ic">' + k[0] + "</div>" + Math.round(dd.temperature_2m_min[i]) + "°/" + Math.round(dd.temperature_2m_max[i]) + "°<br>💧" + (dd.precipitation_probability_max[i] ?? 0) + "%</div>"; }).join("") + "</div>" +
+      '<div class="tip dash">' + (inTrip.length ? "🟡 黃色是旅行那幾天的預報。" : "旅行日期還超過 16 天，上面是最近一週。") + " " + esc(T.avg) + "</div>";
+  } catch (e) { $("wxBody").innerHTML = '<div class="tip dash">天氣讀不到。' + esc(T.avg) + "</div>"; }
+}
+
+// ---------- 行程 ----------
+const todayStr = ymd(new Date());
+let DAY = dates.includes(todayStr) ? todayStr : ls.get("tt3.day." + T.id, dates[0]);
+if (!dates.includes(DAY)) DAY = dates[0];
+const slot = x => { if (x.time) return x.time; const t = x.title; return /^早|起床/.test(t) ? "07:59" : /上午/.test(t) ? "09:59" : /中午|午餐/.test(t) ? "12:29" : /下午/.test(t) ? "14:59" : /晚餐|傍晚/.test(t) ? "17:59" : /晚上|夜/.test(t) ? "19:59" : "99"; };
+function renderPlan() {
+  $("dayChips").innerHTML = dates.map((d, i) => '<button type="button" role="tab" data-d="' + d + '" class="' + (d === DAY ? "on " : "") + (d === todayStr ? "today" : "") + '">Day ' + (i+1) + "<b>" + md(d) + " " + wk(d) + "</b></button>").join("");
+  const dt = items.find(x => x.kind === "day" && x.date === DAY);
+  $("dayTitle").innerHTML = "Day " + (dates.indexOf(DAY) + 1) + "｜" + '<button type="button" data-edit-day="1">' + esc(dt && dt.title ? dt.title : "今天的主題") + "</button>";
+  const list = of("plan").filter(x => x.date === DAY).sort((a, b) => slot(a).localeCompare(slot(b)) || (parseFloat(a.sort)||0) - (parseFloat(b.sort)||0));
+  const nowT = timeNow(), nextId = DAY === todayStr ? (list.find(x => slot(x) >= nowT) || {}).id : null;
+  $("planList").innerHTML = list.map(x => { const c = CATS[x.cat] || CATS["其他"];
+    return '<button type="button" class="box ev' + (x.id === nextId ? " next" : "") + '" data-edit="' + esc(x.id) + '"><span class="r1">' + (x.time ? '<span class="time">' + esc(x.time) + "</span>" : "") + '<span class="chip" style="background:' + c[1] + '">' + c[0] + " " + esc(x.cat || "其他") + "</span>" + (x.id === nextId ? '<span class="nextlbl">▶ 下一站</span>' : "") + '</span><span class="t">' + esc(x.title) + "</span>" + (x.note ? '<span class="n">' + esc(x.note) + "</span>" : "") + (x.by && x.updated ? '<span class="by">' + esc(x.by) + " · " + ago(x.updated) + "</span>" : "") + "</button>"; }).join("") || '<div class="empty">這天還沒有安排，按「＋ 新增」。</div>';
+}
+$("dayChips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; DAY = b.dataset.d; ls.set("tt3.day." + T.id, DAY); renderPlan(); });
+const dc = $("dayChips"); setTimeout(() => { const on = dc.querySelector(".on"); if (on) dc.scrollLeft = on.offsetLeft - 20; }, 50);
+
+// ---------- 記帳 ----------
+let LEDGER = "";
+const rate = () => parseFloat(setting("rate", "0.025")) || 0.025;
+const twdOf = x => { const a = parseFloat(x.amount) || 0; return x.currency === "TWD" ? a : a * rate(); };
+function renderMoney() {
+  const ex = of("expense"), led = people().concat(["共同"]);
+  const pick = LEDGER ? ex.filter(x => (x.tag || "共同") === LEDGER) : ex;
+  const tot = pick.reduce((s, x) => s + twdOf(x), 0);
+  $("sumLbl").textContent = LEDGER ? LEDGER + " 的花費（再點一次看全部）" : "全部花費";
+  $("sumTwd").textContent = "NT$ " + fmt(tot);
+  $("sumKrw").textContent = "約 ₩" + fmt(tot / rate()) + " ・ 共 " + pick.length + " 筆";
+  if (document.activeElement !== $("rateIn")) $("rateIn").value = rate();
+  $("ledgers").innerHTML = led.map(p => { const l = ex.filter(x => (x.tag || "共同") === p), s = l.reduce((a, x) => a + twdOf(x), 0);
+    return '<button type="button" class="lg' + (LEDGER === p ? " on" : "") + '" data-led="' + esc(p) + '">' + (p === "共同" ? "🤝 " : "🙂 ") + esc(p) + " <small>" + l.length + " 筆</small><b>NT$ " + fmt(s) + "</b><small>₩" + fmt(s / rate()) + "</small></button>"; }).join("");
+  const byDay = {}; pick.forEach(x => { (byDay[x.date || ""] = byDay[x.date || ""] || []).push(x); });
+  $("exList").innerHTML = Object.keys(byDay).sort().reverse().map(d => '<div class="exday">' + (d ? "Day " + (dates.indexOf(d) + 1 || "–") + "・" + md(d) : "未指定日期") + "</div>" + byDay[d].map(x =>
+    '<button type="button" class="box ex" data-edit="' + esc(x.id) + '"><span class="e">' + (ECATS[x.cat] || "📌") + '</span><span class="m">' + esc(x.title) + "<small>" + esc(x.tag || "共同") + (x.note ? "・" + esc(x.note) : "") + '</small></span><span class="a">' + (x.currency === "TWD" ? "NT$ " : "₩") + fmt(parseFloat(x.amount) || 0) + "<small>" + (x.currency === "TWD" ? "" : "≈ NT$ " + fmt(twdOf(x))) + "</small></span></button>").join("")).join("") || '<div class="empty">還沒有帳目，按「＋ 記一筆」。</div>';
+}
+$("ledgers").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; LEDGER = LEDGER === b.dataset.led ? "" : b.dataset.led; renderMoney(); });
+$("rateSave").addEventListener("click", () => { const v = parseFloat($("rateIn").value); if (!(v > 0)) return; const s = items.find(x => x.kind === "setting" && x.tag === "rate") || Object.assign(blank("setting"), { tag: "rate" }); save(Object.assign({}, s, { note: String(v) })); });
+
+// ---------- 清單 ----------
+let LIST = "todo";
+$("listSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; LIST = b.dataset.l; $("listSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderList(); });
+function chkLi(x, sub) { return '<li class="' + (isT(x.done) ? "done" : "") + '"><input type="checkbox" data-done="' + esc(x.id) + '"' + (isT(x.done) ? " checked" : "") + ' aria-label="完成 ' + esc(x.title) + '"><div class="x"><span>' + esc(x.title) + "</span>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + (isT(x.done) && x.by ? "<small>✔ " + esc(x.by) + "</small>" : "") + '</div><button type="button" class="ed" data-edit="' + esc(x.id) + '" aria-label="修改">✎</button></li>'; }
+function renderList() {
+  let h = "";
+  if (LIST === "todo") {
+    const l = of("todo"), n = l.filter(x => isT(x.done)).length;
+    h = '<form class="qadd" data-q="todo"><input placeholder="新增一件要做的事…" aria-label="新增待辦"><button class="btn g sm">＋</button></form>' +
+      '<div class="mute" style="font-size:13px">完成 ' + n + " / " + l.length + '</div><div class="prog"><i style="width:' + (l.length ? n / l.length * 100 : 0) + '%"></i></div>' +
+      '<ul class="box chk" style="margin-top:8px">' + l.filter(x => !isT(x.done)).concat(l.filter(x => isT(x.done))).map(x => chkLi(x, [x.tag, x.note].filter(Boolean).join("・"))).join("") + "</ul>";
+  } else if (LIST === "packing") {
+    const l = of("packing"), gs = [...new Set(l.map(x => x.tag || "其他"))], n = l.filter(x => isT(x.done)).length;
+    h = '<form class="qadd" data-q="packing"><input placeholder="加一樣要帶的東西…" aria-label="新增行李"><select aria-label="分類">' + gs.map(g => "<option>" + esc(g) + "</option>").join("") + '</select><button class="btn g sm">＋</button></form>' +
+      '<div class="mute" style="font-size:13px">已準備 ' + n + " / " + l.length + '</div><div class="prog"><i style="width:' + (l.length ? n / l.length * 100 : 0) + '%"></i></div>' +
+      gs.map(g => '<div class="grp">' + esc(g) + '</div><ul class="box chk">' + l.filter(x => (x.tag || "其他") === g).map(x => chkLi(x, x.note)).join("") + "</ul>").join("");
+  } else {
+    h = '<div class="dhead"><span class="mute">大家想吃的店，點卡片可以改。</span><button class="btn g sm" type="button" data-add="food">＋ 新增</button></div>' +
+      of("food").map(f => '<div class="box food"><div style="display:flex;justify-content:space-between;gap:8px"><span class="chip" style="background:var(--peach)">🍽️ ' + esc(f.tag || "推薦") + '</span><button type="button" class="chk ed" data-edit="' + esc(f.id) + '" style="border:0;background:none;color:var(--mute)" aria-label="修改">✎</button></div><b style="font-size:17px;display:block;margin-top:4px">' + esc(f.title) + '</b><div class="kr">' + esc(f.kr) + '</div><div style="font-size:14.5px">' + esc(f.note) + '</div><div class="mute" style="font-size:13px">' + esc(f.meta) + '</div><a href="https://map.naver.com/p/search/' + encodeURIComponent(f.kr || f.title) + '" target="_blank" rel="noopener">📍 Naver Map</a></div>').join("") || '<div class="empty">還沒有店家。</div>';
+  }
+  $("listBody").innerHTML = h;
+}
+$("listBody").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target, inp = f.querySelector("input"), t = inp.value.trim(); if (!t) return;
+  const it = Object.assign(blank(f.dataset.q), { title: t }); if (f.dataset.q === "packing") it.tag = f.querySelector("select").value || "其他";
+  save(it); inp.value = ""; setTimeout(() => { const i = $("listBody").querySelector("form input"); if (i) i.focus(); }, 30);
+});
+document.addEventListener("change", e => { const id = e.target.dataset && e.target.dataset.done; if (!id) return; const it = items.find(x => x.id === id); if (it) save(Object.assign({}, it, { done: e.target.checked ? "TRUE" : "" })); });
+
+// ---------- 資訊 ----------
+function renderInfo() {
+  $("bkList").innerHTML = of("booking").map(b => '<button type="button" class="bk" data-edit="' + esc(b.id) + '"><span class="w">' + esc(b.tag) + "<small>" + esc(b.sub) + "</small></span><span><b>" + esc(b.title) + "</b><small>" + esc(b.note) + "</small></span></button>").join("") || '<div class="empty">還沒有資料。</div>';
+}
+function renderStaticInfo() {
+  $("trBody").innerHTML = '<div class="kv">' + T.transport.map(r => "<b>" + esc(r[0]) + "</b><span>" + esc(r[1]) + "</span>").join("") + "</div>";
+  const ea = D(T.start); ea.setDate(ea.getDate() - 3);
+  $("eaWhen").textContent = (ea.getMonth()+1) + "/" + ea.getDate() + " 起";
+  $("sos").innerHTML = T.sos.map(s => '<a href="tel:' + s[1].replace(/[^+\d]/g, "") + '"><small>' + esc(s[0]) + "</small><b>" + esc(s[1]) + "</b><small>" + esc(s[2]) + "</small></a>").join("");
+  const calc = () => { $("cOut").textContent = "≈ ₩" + fmt((+$("cTwd").value || 0) * (+$("cRate").value || 0)); };
+  $("cTwd").addEventListener("input", calc); $("cRate").addEventListener("input", calc); calc();
+  // 地圖
+  const M = T.map, [x0, x1, y0, y1] = M.box, k = Math.cos((y0 + y1) / 2 * Math.PI / 180), W = 640, H = Math.round(W * (y1 - y0) / ((x1 - x0) * k));
+  const X = v => (v - x0) / (x1 - x0) * W, Y = v => (y1 - v) / (y1 - y0) * H, P = a => a.map(q => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join(" ");
+  let g = '<rect width="' + W + '" height="' + H + '" fill="#fbf4e6"/>';
+  (M.water || []).forEach(w => g += '<polygon points="' + P(w) + '" fill="#cfe5f2"/>');
+  (M.river || []).forEach(r => g += '<polyline points="' + P(r) + '" fill="none" stroke="#cfe5f2" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>');
+  (M.labels || []).forEach(l => g += '<text x="' + X(l[1]) + '" y="' + Y(l[2]) + '" fill="#5b8db5" font-size="14" text-anchor="middle">' + esc(l[0]) + "</text>");
+  if (M.route) g += '<polyline points="' + P(M.route) + '" fill="none" stroke="#e26d7d" stroke-width="2.5" stroke-dasharray="6 5"/>';
+  (M.area || []).forEach(a => g += '<ellipse cx="' + X(a[1]) + '" cy="' + Y(a[2]) + '" rx="' + a[3] + '" ry="' + a[4] + '" fill="#fde2e4" fill-opacity=".6" stroke="#e26d7d" stroke-dasharray="4 4"/><text x="' + X(a[1]) + '" y="' + (a[5] === "b" ? Y(a[2]) + a[4] - 8 : Y(a[2]) - a[4] + 16) + '" fill="#c24a5c" font-size="13" font-weight="700" text-anchor="middle">' + esc(a[0]) + "</text>");
+  M.pts.forEach(q => { const x = X(q.lon), y = Y(q.lat), dx = q.dx, dy = q.dy, an = dx < 0 ? "end" : dx === 0 ? "middle" : "start";
+    const mk = q.t === "hotel" ? '<circle cx="' + x + '" cy="' + y + '" r="12" fill="#e26d7d" stroke="#4a3a2c" stroke-width="2"/><text x="' + x + '" y="' + (y + 4.5) + '" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">住</text>'
+      : q.t === "air" ? '<text x="' + x + '" y="' + (y + 7) + '" font-size="20" text-anchor="middle">✈️</text>' : '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#3f7fb0" stroke="#fff" stroke-width="2"/>';
+    g += mk + '<a href="https://map.naver.com/p/search/' + encodeURIComponent(q.kr) + '" target="_blank" rel="noopener"><text x="' + (x + dx) + '" y="' + (y + dy) + '" font-size="14" font-weight="700" fill="#4a3a2c" text-anchor="' + an + '" paint-order="stroke" stroke="#fbf4e6" stroke-width="4">' + esc(q.n) + "</text>" + (q.d ? '<text x="' + (x + dx) + '" y="' + (y + dy + 15) + '" font-size="12" fill="#8a7766" text-anchor="' + an + '" paint-order="stroke" stroke="#fbf4e6" stroke-width="4">' + esc(q.d) + "</text>" : "") + "</a>"; });
+  (M.edges || []).forEach(e => { const [s, p, t, sub] = e, x = s === "n" ? p * W : s === "e" ? W - 10 : 10, y = s === "n" ? 20 : p * H, an = s === "n" ? "middle" : s === "e" ? "end" : "start";
+    g += '<text x="' + x + '" y="' + y + '" font-size="13" font-weight="700" fill="#3f7fb0" text-anchor="' + an + '" paint-order="stroke" stroke="#fbf4e6" stroke-width="4">' + (s === "n" ? "⬆ " : s === "w" ? "⬅ " : "") + esc(t) + (s === "e" ? " ➡" : "") + "</text>" + (sub ? '<text x="' + x + '" y="' + (y + 15) + '" font-size="12" fill="#8a7766" text-anchor="' + an + '" paint-order="stroke" stroke="#fbf4e6" stroke-width="4">' + esc(sub) + "</text>" : ""); });
+  $("map").innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="地圖">' + g + "</svg>";
+}
+
+// ---------- 編輯視窗 ----------
+const pills = (name, opts, val) => '<div class="pills">' + opts.map(o => '<label><input type="radio" name="' + name + '" value="' + esc(o[0]) + '"' + (o[0] === val ? " checked" : "") + "><span>" + esc(o[1]) + "</span></label>").join("") + "</div>";
+const inp = (id, label, v, extra) => '<label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(v || "") + '" ' + (extra || "") + ">";
+const area = (id, label, v) => '<label for="' + id + '">' + label + '</label><textarea id="' + id + '">' + esc(v || "") + "</textarea>";
+const radio = n => { const r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ""; };
+let ED = null;
+function openEd(kind, it) {
+  const isNew = !it; it = it || blank(kind); ED = { kind, it, isNew };
+  const F = {
+    plan: () => { if (isNew) it.date = DAY; return ["行程", '<div class="row2">' + inp("f_time", "時間", it.time, 'type="time"') + '<div><label for="f_date">哪一天</label><select id="f_date">' + dates.map((d, i) => '<option value="' + d + '"' + (d === it.date ? " selected" : "") + ">Day " + (i+1) + "・" + md(d) + "</option>").join("") + "</select></div></div><label>分類</label>" + pills("f_cat", Object.keys(CATS).map(c => [c, CATS[c][0] + " " + c]), it.cat || "景點") + inp("f_title", "要做什麼", it.title, "required") + area("f_note", "備註（地址、注意事項…）", it.note)]; },
+    day: () => ["當天主題", inp("f_title", "主題", it.title, "required")],
+    expense: () => { if (isNew) { it.date = dates.includes(todayStr) ? todayStr : DAY; it.currency = "KRW"; it.tag = ME && people().includes(ME) ? ME : "共同"; it.cat = "餐飲"; } return ["一筆花費", '<div class="row2">' + inp("f_amount", "金額", it.amount, 'type="number" inputmode="decimal" min="0" step="any" required') + '<div><label>幣別</label>' + pills("f_cur", [["KRW","₩ 韓元"],["TWD","NT$ 台幣"]], it.currency || "KRW") + "</div></div>" + inp("f_title", "買了什麼", it.title, "required") + "<label>誰付的（記在誰的帳）</label>" + pills("f_led", people().concat(["共同"]).map(p => [p, p]), it.tag || "共同") + "<label>類別</label>" + pills("f_cat", Object.keys(ECATS).map(c => [c, ECATS[c] + " " + c]), it.cat || "其他") + '<div><label for="f_date">哪一天</label><select id="f_date">' + dates.map((d, i) => '<option value="' + d + '"' + (d === it.date ? " selected" : "") + ">Day " + (i+1) + "・" + md(d) + "</option>").join("") + "</select></div>" + inp("f_note", "備註", it.note)]; },
+    todo: () => ["待辦", inp("f_title", "要做什麼", it.title, "required") + inp("f_tag", "什麼時候前（可空白）", it.tag) + inp("f_note", "備註", it.note)],
+    packing: () => ["行李", inp("f_title", "物品", it.title, "required") + inp("f_tag", "分類", it.tag) + inp("f_note", "備註", it.note)],
+    food: () => ["想吃的店", inp("f_title", "店名", it.title, "required") + inp("f_kr", "韓文店名（給 Naver Map 搜尋）", it.kr) + inp("f_tag", "類型（烤肉、湯飯…）", it.tag) + area("f_note", "為什麼想吃", it.note) + inp("f_meta", "價格、營業時間", it.meta)],
+    me: () => ["我是誰", '<div class="mute" style="font-size:14px">改了東西會顯示是誰改的。</div><label>點一個名字</label>' + pills("f_me", people().map(p => [p, p]), ME) + inp("f_title", "或輸入名字", people().includes(ME) ? "" : ME) + '<label for="f_people">旅伴名單（用逗號分開，記帳會用到）</label><input id="f_people" value="' + esc(people().join(",")) + '">'],
+    booking: () => ["機票・飯店・接送", '<div class="row2">' + inp("f_tag", "日期", it.tag) + inp("f_sub", "類型（去程、住宿…）", it.sub) + "</div>" + inp("f_title", "內容", it.title, "required") + area("f_note", "細節（不要放訂單編號）", it.note)],
+  }[kind]();
+  $("dlgT").textContent = (isNew ? "新增" : "修改") + F[0];
+  $("dlgF").innerHTML = F[1];
+  $("dlgDel").hidden = isNew || kind === "day" || kind === "me"; $("dlgDel").textContent = "🗑 刪除"; DELARM = false;
+  $("dlg").showModal();
+  const f = $("dlgF").querySelector(kind === "expense" ? "#f_amount" : "#f_title"); if (f && isNew) f.focus();
+}
+$("dlgForm").addEventListener("submit", e => {
+  if (!e.submitter || e.submitter.value !== "ok") return;
+  if (ED.kind === "me") {
+    const n = $("f_title").value.trim() || radio("f_me"); if (n) { ME = n; ls.set("tt3.me", ME); setMe(); }
+    const pl = $("f_people").value.split(/[,，]/).map(x => x.trim()).filter(Boolean).join(",");
+    if (pl && pl !== people().join(",")) { const s0 = items.find(x => x.kind === "setting" && x.tag === "people") || Object.assign(blank("setting"), { tag: "people" }); save(Object.assign({}, s0, { note: pl })); }
+    return;
+  }
+  const { kind, it } = ED, n = Object.assign({}, it), v = id => { const el = $(id); return el ? el.value.trim() : undefined; };
+  ["title","note","tag","sub","kr","meta","time","date","amount"].forEach(k => { const x = v("f_" + k); if (x !== undefined) n[k] = x; });
+  if (kind === "plan") n.cat = radio("f_cat");
+  if (kind === "expense") { n.currency = radio("f_cur"); n.tag = radio("f_led"); n.cat = radio("f_cat"); }
+  if (kind === "day") n.date = it.date || DAY;
+  save(n);
+});
+let DELARM = false;
+$("dlgDel").addEventListener("click", () => { if (!ED || ED.isNew) return; if (!DELARM) { DELARM = true; $("dlgDel").textContent = "再按一次確認刪除"; return; } $("dlg").close(); remove(ED.it.id); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-edit],[data-add],[data-edit-day]"); if (!b) return;
+  if (b.dataset.editDay) { const d = items.find(x => x.kind === "day" && x.date === DAY); openEd("day", d || null); if (!d) ED.it.date = DAY; return; }
+  if (b.dataset.add) return openEd(b.dataset.add, null);
+  const it = items.find(x => x.id === b.dataset.edit); if (it) openEd(it.kind, it);
+});
+
+// ---------- 我是誰 ----------
+function setMe() { $("btnMe").textContent = ME ? "🙋 " + ME : "🙋 我是…"; }
+$("btnMe").addEventListener("click", () => openEd("me", null));
+$("btnPull").addEventListener("click", () => pull());
+
+function render() { renderPlan(); renderMoney(); renderList(); renderInfo(); }
+renderStaticInfo(); setMe(); showPane(PANE); render(); loadWx(); pull().then(() => { if (!ME) openEd("me", null); });
+setInterval(() => { if (!document.hidden && !$("dlg").open) pull(true); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(true); });
+}
+</script>
+</body>
+</html>
